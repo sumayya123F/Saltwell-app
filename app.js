@@ -2333,7 +2333,7 @@ $("form").onsubmit = () => {
 
 // ---------- Settings (personal, saved on this device) ----------
 const SETTINGS_KEY = "pantree-settings";
-const settings = { sound: true, vibrate: true, awake: true, clicks: false };
+const settings = { sound: true, vibrate: true, awake: true, clicks: false, alarm: "beep" };
 try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") Object.assign(settings, v); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 const themeNow = () => { try { return localStorage.getItem("pantree-theme") || "auto"; } catch { return "auto"; } };
@@ -2348,6 +2348,9 @@ function renderSettings() {
   $("set-vibrate").checked = !!settings.vibrate;
   $("set-awake").checked = !!settings.awake;
   $("set-clicks").checked = !!settings.clicks;
+  const pick = ALARMS[settings.alarm] ? settings.alarm : "beep";
+  $("set-alarm").innerHTML = Object.entries(ALARMS).map(([k, a]) =>
+    `<div class="sound-opt"><label><input type="radio" name="alarm" value="${k}"${k === pick ? " checked" : ""}> ${a.name} <small class="hint">${a.about}</small></label><button type="button" data-play="${k}" aria-label="Play ${a.name}">▶</button></div>`).join("");
   $("set-clear-recent").textContent = Object.keys(recent).length ? "Clear recently opened recipes" : "No recently opened recipes";
   $("set-clear-recent").disabled = !Object.keys(recent).length;
 }
@@ -2355,6 +2358,8 @@ $("set-theme").onclick = (e) => { const b = e.target.closest("[data-theme]"); if
 $("set-sound").onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
 $("set-vibrate").onchange = (e) => { settings.vibrate = e.target.checked; saveSettings(); };
 $("set-awake").onchange = (e) => { settings.awake = e.target.checked; saveSettings(); updateWakeLock(); };
+$("set-alarm").onchange = (e) => { if (e.target.name === "alarm") { settings.alarm = e.target.value; saveSettings(); previewAlarm(settings.alarm); } };
+$("set-alarm").onclick = (e) => { const b = e.target.closest("[data-play]"); if (b) previewAlarm(b.dataset.play); };
 $("set-clicks").onchange = (e) => { settings.clicks = e.target.checked; saveSettings(); if (settings.clicks) sfx("on"); };
 $("set-clicks-try").onclick = () => { ["tap", "on", "off", "add"].forEach((k, i) => setTimeout(() => sfx(k, true), i * 450)); };
 $("set-clear-recent").onclick = () => {
@@ -2595,7 +2600,7 @@ function sfx(kind, always) {
 document.addEventListener("click", (e) => {
   if (!settings.clicks) return;
   const el = e.target.closest("button, input[type=checkbox]");
-  if (!el || el.disabled || el.id === "set-clicks-try" || el.id === "set-clicks") return;
+  if (!el || el.disabled || el.id === "set-clicks-try" || el.id === "set-clicks" || el.matches("[data-play]")) return;
   if (el.matches("input[type=checkbox]")) return sfx(el.checked ? "on" : "off");
   if (el.matches(".fav, #fav-detail")) return sfx(favs.has(el.dataset.fav || viewingId) ? "on" : "off");   // (runs after the heart has changed)
   if (el.matches("#add-shop, #shop-form button, #timer-form button[type=submit], [data-again]")) return sfx("add");
@@ -2610,12 +2615,24 @@ function beep(at) {
   o.connect(g); g.connect(actx.destination);
   o.start(at); o.stop(at + 0.35);
 }
+// Timer sounds people can choose from (Settings → Timers). Each one plays for under 2 seconds, then repeats.
+const note = (f, at, len, vol) => { tone(f, at, len, vol); tone(f * 4, at, len * 0.3, vol * 0.25); };   // a soft mallet note
+const ALARMS = {
+  beep: { name: "Beep", about: "classic", play: (t) => { beep(t); beep(t + 0.4); beep(t + 0.8); } },
+  chime: { name: "Chime", about: "bright, rising", play: (t) => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.18, 0.9, 0.22, "triangle")) },
+  bell: { name: "Bell", about: "ding… ding", play: (t) => [0, 0.9].forEach((d) => { tone(880, t + d, 1.4, 0.3); tone(2430, t + d, 0.6, 0.08); tone(4750, t + d, 0.25, 0.04); }) },
+  marimba: { name: "Marimba", about: "wooden, cheerful", play: (t) => [392, 523, 659, 784, 659, 784].forEach((f, i) => note(f, t + i * 0.15, 0.35, 0.35)) },
+  digital: { name: "Digital", about: "like an alarm clock", play: (t) => [0, 0.14, 0.28, 0.42, 0.9, 1.04, 1.18, 1.32].forEach((d) => tone(2000, t + d, 0.09, 0.07, "square")) },
+  gentle: { name: "Gentle", about: "soft and calm", play: (t) => { tone(440, t, 0.8, 0.2, "sine", 660); tone(660, t + 0.75, 1, 0.18, "sine", 880); } },
+};
+const playAlarm = (k, at) => (ALARMS[k] || ALARMS.beep).play(at);
+function previewAlarm(k) { unlockAudio(); if (actx) try { playAlarm(k, actx.currentTime + 0.02); } catch {} }
 function startBeeping() {
   stopBeeping();
   if (settings.sound) unlockAudio();
   let n = 0;
   const burst = () => {
-    if (settings.sound && actx) { try { const t = actx.currentTime + 0.02; beep(t); beep(t + 0.4); beep(t + 0.8); } catch {} }
+    if (settings.sound && actx) { try { playAlarm(settings.alarm, actx.currentTime + 0.02); } catch {} }
     if (settings.vibrate && navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
     if (++n >= 24) stopBeeping();
   };

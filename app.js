@@ -1900,15 +1900,48 @@ let admin = false;
 let adminCode = "";
 try { adminCode = sessionStorage.getItem(ADMIN_KEY) || localStorage.getItem(ADMIN_KEY) || ""; } catch {}
 
+// Offline owner mode. After the server accepts a code, this device keeps a fingerprint (SHA-256) of it,
+// so the same code can sign in again with no internet. Changes made offline are kept on this device
+// and uploaded the next time it is online; the server still checks the real code before saving anything.
+const VERIFIED_KEY = "pantree-owner-verified";
+const PENDING_KEY = "pantree-unsaved";
+let pending = false;
+try { pending = localStorage.getItem(PENDING_KEY) === "1"; } catch {}
+let pendingProblem = "";
+const fingerprint = async (code) => {
+  try {
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pantree:" + code));
+    return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch { return ""; }
+};
+const rememberVerified = async (code) => { const f = await fingerprint(code); if (f) try { localStorage.setItem(VERIFIED_KEY, f); } catch {} };
+const isVerified = async (code) => { let v = ""; try { v = localStorage.getItem(VERIFIED_KEY) || ""; } catch {} const f = await fingerprint(code); return !!v && !!f && v === f; };
+// A code already kept from an earlier online sign-in counts as verified.
+if (adminCode) { try { if (!localStorage.getItem(VERIFIED_KEY)) rememberVerified(adminCode); } catch {} }
+function setPending(on, problem) {
+  pending = on;
+  pendingProblem = on ? problem || "" : "";
+  try { if (on) localStorage.setItem(PENDING_KEY, "1"); else localStorage.removeItem(PENDING_KEY); } catch {}
+  showSync();
+}
+function showSync() {
+  const el = $("sync");
+  if (!el) return;
+  el.hidden = !pending;
+  el.textContent = pending ? (pendingProblem || "Your changes are saved on this device. They will upload when you're back online.") : "";
+}
+
 const CACHE_KEY = "pantree-last-list";
 recipes = BUILTINS.map(({ v, ...r }) => r);   // built-in recipes until the shared list loads
 try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if (Array.isArray(c)) recipes = c.filter((r) => !REMOVED_IDS.includes(r.id)); } catch {}  // last list seen, so it works offline
 
 async function load() {
+  if (pending) await uploadPending();
   try {
     const r = await fetch("/api/recipes", { cache: "no-store" });
     const j = await r.json();
     serverInfo = j.configured || null;
+    if (pending) throw "keep";   // changes on this device haven't uploaded yet: keep showing them
     const have = Array.isArray(j.recipes) ? new Set(j.recipes.map((x) => x.id)) : null;
     const ver = Number(j.ver) || 0;
     // Built-in recipes newer than what the owner last saved still show up for everyone.
@@ -1926,7 +1959,7 @@ async function load() {
   render();
 }
 
-let lastStatus = 0, lastWasOurs = false;
+let lastStatus = 0, lastWasOurs = false, lastError = "";
 let serverInfo = null;
 async function api(body) {
   const r = await fetch("/api/recipes", {
@@ -1935,13 +1968,18 @@ async function api(body) {
     body: JSON.stringify(body),
   });
   lastStatus = r.status;
-  lastWasOurs = false;
-  try { const j = await r.clone().json(); lastWasOurs = typeof j === "object" && j !== null; } catch {}
+  lastWasOurs = false; lastError = "";
+  try { const j = await r.clone().json(); lastWasOurs = typeof j === "object" && j !== null; lastError = (j && j.error) || ""; } catch {}
   return r.ok;
 }
 
 function signInProblem(failed) {
-  if (failed) return "Could not reach the server. Check your internet.";
+  if (failed) {
+    let known = false;
+    try { known = !!localStorage.getItem(VERIFIED_KEY); } catch {}
+    return known ? "You're offline, and that isn't the code last used on this device. Use that code, or try again when you're online."
+                 : "You're offline. Sign in once while online on this device, then you can sign in offline too.";
+  }
   if (serverInfo && !serverInfo.code) return "The owner code isn't set on the server yet. Add ADMIN_CODE in Vercel, then redeploy.";
   if (lastStatus === 401 && lastWasOurs) return "Wrong code.";
   if (lastStatus === 401) return "Vercel blocked the request (Deployment Protection is probably on). Turn off Vercel Authentication in Settings → Deployment Protection.";
@@ -1954,17 +1992,39 @@ async function checkAdmin(code, quiet) {
   let ok = false;
   let failed = false;
   try { ok = await api({ action: "check" }); } catch { failed = true; }
+  if (failed && (await isVerified(code))) ok = true;   // offline: accept the code this device last signed in with
   admin = ok;
-  if (ok) { try { localStorage.setItem(ADMIN_KEY, code); } catch {} }
-  else { adminCode = quiet ? "" : prev; try { localStorage.removeItem(ADMIN_KEY); } catch {} if (!quiet) alert(signInProblem(failed)); }
+  if (ok) {
+    try { localStorage.setItem(ADMIN_KEY, code); } catch {}
+    if (!failed) { await rememberVerified(code); if (pending) await uploadPending(); }
+  } else if (failed && quiet) {
+    // offline and can't check yet: keep the saved code and try again when back online
+  } else { adminCode = quiet ? "" : prev; try { localStorage.removeItem(ADMIN_KEY); } catch {} if (!quiet) alert(signInProblem(failed)); }
   return ok;
 }
 
+// Why the server didn't take the changes, in plain words.
+function uploadProblem() {
+  if (lastError === "storage not set up" || (serverInfo && !serverInfo.storage)) return "Your changes are saved on this device only: recipe storage isn't set up on Vercel yet (add the Upstash keys, then redeploy).";
+  if (lastStatus === 401) return "Your changes are saved on this device only: the server didn't accept the owner code. Sign in again with the current code (sign out first if needed) to upload them.";
+  return "Your changes are saved on this device only: the server had a problem (error " + lastStatus + "). They will upload next time the app opens.";
+}
+// Send this device's list to the server. Returns true when it is uploaded.
+async function upload() {
+  let ok = false, failed = false;
+  try { ok = await api({ recipes, ver: BUILTIN_VER }); } catch { failed = true; }
+  if (ok) setPending(false);
+  else setPending(true, failed ? "" : uploadProblem());
+  return ok;
+}
+async function uploadPending() {
+  if (!pending || !adminCode || !navigator.onLine) return;
+  await upload();
+}
+// Every change is kept on this device first, then uploaded when there's internet.
 async function save() {
-  let ok = false;
-  try { ok = await api({ recipes, ver: BUILTIN_VER }); } catch {}
-  if (ok) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(recipes)); } catch {} }
-  if (!ok) alert("Could not save. Check your internet and that the owner code is still valid.");
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(recipes)); } catch {}
+  await upload();
 }
 
 // Category and cuisine tags (and photos) for the built-in recipes. Owner-added recipes carry their own tags.
@@ -2047,6 +2107,7 @@ function render() {
     (!favView || favs.has(r.id)) &&
     (!q || (group && group.test(r)) || r.name.toLowerCase().includes(q) || r.ingredients.some((i) => i.toLowerCase().includes(q)) || tagsOf(r).some((t) => t.toLowerCase().includes(q))));
   $("add").hidden = !admin;
+  showSync();
   $("owner").textContent = admin ? "Owner: sign out" : "Owner sign in";
   const cats = [...new Set(recipes.map(categoryOf).filter(Boolean))].sort();
   const areas = [...new Set(recipes.map(areaOf).filter(Boolean))].sort();

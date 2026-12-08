@@ -32,6 +32,7 @@ h2#heading { font:700 1.6rem system-ui; margin:20px 0 14px; }
 .tag { font:inherit; font-size:.78rem; padding:3px 11px; border-radius:999px; background:var(--chip); color:var(--muted); border:1px solid transparent; cursor:pointer; }
 .tag:hover, .tag:active { color:var(--ink); border-color:var(--accent); }
 #empty { text-align:center; color:var(--muted); padding:60px 0; }
+.sync { margin:0 0 14px; padding:10px 14px; border-radius:10px; background:var(--chip); border:1px solid var(--line); color:var(--ink); font-size:.9rem; }
 .fab { position:fixed; right:16px; bottom:16px; padding:14px 20px; border-radius:30px; box-shadow:0 4px 14px #0004; z-index:6; }
 footer { text-align:center; padding:0 16px 24px; }
 button.link { border:0; background:none; font-size:.8rem; opacity:.5; text-decoration:underline; }

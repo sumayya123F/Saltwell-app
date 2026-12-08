@@ -1978,7 +1978,8 @@ $("add-step").onclick = () => addLine($("f-steps")).focus();
 $("cancel").onclick = () => $("form-dialog").close();
 $("back").onclick = () => closeView();
 $("fav-detail").onclick = () => toggleFav(viewingId);
-$("tHome").onclick = () => { favView = false; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
+// Browse goes back to the home screen: clears the search, leaves Favorites, puts recently opened recipes on top.
+$("tHome").onclick = () => { $("search").value = ""; favView = false; order = { ...recent }; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
 $("tFav").onclick = () => { favView = true; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
 $("search").oninput = () => { syncSearchToUrl(); render(); };
 // Tapping a tag searches for it, just as if you had typed it.

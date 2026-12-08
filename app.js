@@ -2333,7 +2333,7 @@ $("form").onsubmit = () => {
 
 // ---------- Settings (personal, saved on this device) ----------
 const SETTINGS_KEY = "pantree-settings";
-const settings = { sound: true, vibrate: true, awake: true };
+const settings = { sound: true, vibrate: true, awake: true, clicks: false };
 try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") Object.assign(settings, v); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 const themeNow = () => { try { return localStorage.getItem("pantree-theme") || "auto"; } catch { return "auto"; } };
@@ -2347,6 +2347,7 @@ function renderSettings() {
   $("set-sound").checked = !!settings.sound;
   $("set-vibrate").checked = !!settings.vibrate;
   $("set-awake").checked = !!settings.awake;
+  $("set-clicks").checked = !!settings.clicks;
   $("set-clear-recent").textContent = Object.keys(recent).length ? "Clear recently opened recipes" : "No recently opened recipes";
   $("set-clear-recent").disabled = !Object.keys(recent).length;
 }
@@ -2354,6 +2355,8 @@ $("set-theme").onclick = (e) => { const b = e.target.closest("[data-theme]"); if
 $("set-sound").onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
 $("set-vibrate").onchange = (e) => { settings.vibrate = e.target.checked; saveSettings(); };
 $("set-awake").onchange = (e) => { settings.awake = e.target.checked; saveSettings(); updateWakeLock(); };
+$("set-clicks").onchange = (e) => { settings.clicks = e.target.checked; saveSettings(); if (settings.clicks) sfx("on"); };
+$("set-clicks-try").onclick = () => { ["tap", "on", "off", "add"].forEach((k, i) => setTimeout(() => sfx(k, true), i * 450)); };
 $("set-clear-recent").onclick = () => {
   if (!confirm("Clear your recently opened recipes? The list goes back to its usual order.")) return;
   recent = {}; order = {};
@@ -2565,6 +2568,39 @@ let actx = null, beeping = 0, ringing = [];
 function unlockAudio() {   // phones only allow sound after a tap, so get it ready whenever a timer is started
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch { actx = null; }
 }
+// Sound effects for tapping buttons (Settings → Sounds; off unless turned on). Made in the app, so they work offline.
+function tone(freq, at, len, vol, type, endFreq) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, at);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, at + len);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  o.connect(g); g.connect(actx.destination);
+  o.start(at); o.stop(at + len + 0.02);
+}
+function sfx(kind, always) {
+  if (!settings.clicks && !always) return;
+  unlockAudio();
+  if (!actx) return;
+  try {
+    const t = actx.currentTime + 0.01;
+    if (kind === "on") { tone(660, t, 0.09, 0.18); tone(990, t + 0.07, 0.12, 0.18); }          // turned something on (a heart, a tick)
+    else if (kind === "off") { tone(700, t, 0.09, 0.15); tone(470, t + 0.07, 0.12, 0.15); }    // turned something off
+    else if (kind === "add") { tone(1320, t, 0.25, 0.16, "triangle"); tone(1760, t + 0.08, 0.3, 0.12, "triangle"); }   // added to the list, timer started
+    else tone(1500, t, 0.035, 0.12, "triangle", 900);                                           // a soft tap
+  } catch {}
+}
+document.addEventListener("click", (e) => {
+  if (!settings.clicks) return;
+  const el = e.target.closest("button, input[type=checkbox]");
+  if (!el || el.disabled || el.id === "set-clicks-try" || el.id === "set-clicks") return;
+  if (el.matches("input[type=checkbox]")) return sfx(el.checked ? "on" : "off");
+  if (el.matches(".fav, #fav-detail")) return sfx(favs.has(el.dataset.fav || viewingId) ? "on" : "off");   // (runs after the heart has changed)
+  if (el.matches("#add-shop, #shop-form button, #timer-form button[type=submit], [data-again]")) return sfx("add");
+  sfx("tap");
+});
 function beep(at) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = "sine"; o.frequency.value = 880;

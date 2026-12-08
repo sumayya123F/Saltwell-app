@@ -13,17 +13,22 @@
 <body>
   <header>
     <div class="wrap bar">
+      <button id="menu-btn" class="icon menu-btn" aria-label="Open menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <span class="brand"><svg class="logo" viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-38 16 16)"><path d="M11.5 3v6.5a4.5 4.5 0 0 0 9 0V3M16 3v7M16 14.5V29"/></g><g transform="rotate(38 16 16)"><path d="M15 29V3c4 2.5 6 7 6 12h-6"/></g></svg> PanTree</span>
-      <input id="search" type="search" placeholder="Search recipes or ingredients">
+      <button id="timer-chip" class="timer-chip" hidden aria-label="Open timers">⏱ <span id="timer-chip-time"></span></button>
+      <div class="search">
+        <input id="search" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes or ingredients" enterkeyhint="search">
+        <button id="clear" class="clear" type="button" aria-label="Clear search" hidden>✕</button>
+      </div>
       <div class="tabs">
         <button id="tHome" aria-pressed="true">Browse</button>
         <button id="tFav" aria-pressed="false">Favorites <span id="favn">0</span></button>
       </div>
-      <button id="theme" class="btn" aria-label="Switch light or dark">Theme</button>
     </div>
   </header>
 
   <main class="wrap">
+    <div id="cats" class="chips cats" role="group" aria-label="Categories"></div>
     <h2 id="heading">Browse recipes</h2>
     <p id="sync" class="sync" role="status" hidden></p>
     <p id="empty" hidden>No recipes found. Try another search.</p>
@@ -65,7 +70,10 @@
   <dialog id="view-dialog" class="full">
     <div class="topbar">
       <button id="back" aria-label="Back to recipes">← Back</button>
-      <button id="fav-detail" aria-pressed="false">♡ Save</button>
+      <div class="right">
+        <button id="timer-open" aria-label="Timers">⏱ Timer</button>
+        <button id="fav-detail" aria-pressed="false">♡ Save</button>
+      </div>
     </div>
     <article id="view">
       <div class="hero">
@@ -77,6 +85,89 @@
     <div class="row actions">
       <button id="delete" class="danger">Delete</button>
       <button id="edit">Edit</button>
+    </div>
+  </dialog>
+
+  <dialog id="menu" class="drawer" aria-labelledby="menu-title">
+    <div class="drawer-in">
+      <div class="drawer-head">
+        <button id="menu-back" class="icon" aria-label="Back to menu" hidden>‹</button>
+        <h2 id="menu-title">Menu</h2>
+        <button id="menu-close" class="icon" aria-label="Close menu" autofocus>✕</button>
+      </div>
+
+      <nav id="panel-main" class="panel menu-list">
+        <button data-go="shopping"><span aria-hidden="true">🛒</span> Shopping list <span class="count" id="shop-n"></span></button>
+        <button data-go="timers"><span aria-hidden="true">⏱</span> Timers <span class="count" id="timer-n"></span></button>
+        <button data-go="favorites"><span aria-hidden="true">♥</span> Favorites</button>
+        <button data-go="settings"><span aria-hidden="true">⚙️</span> Settings</button>
+        <button data-go="owner" id="menu-owner"><span aria-hidden="true">🔑</span> <span id="menu-owner-text">Owner sign in</span></button>
+      </nav>
+
+      <section id="panel-shopping" class="panel" hidden>
+        <form id="shop-form" class="line">
+          <input id="shop-input" placeholder="Add an item, like milk" aria-label="Add an item" enterkeyhint="done" autocomplete="off">
+          <button class="primary">Add</button>
+        </form>
+        <div id="shop-list"></div>
+        <p id="shop-empty" class="hint">Your list is empty. Open a recipe and tap “Add to shopping list”, or type an item above.</p>
+        <div class="row" id="shop-actions">
+          <button id="shop-clear-done">Remove ticked</button>
+          <button id="shop-clear" class="danger">Clear list</button>
+        </div>
+      </section>
+
+      <section id="panel-timers" class="panel" hidden>
+        <h3>Running</h3>
+        <div id="timer-list"></div>
+        <p id="timer-none" class="hint">No timers running.</p>
+        <h3>New timer</h3>
+        <form id="timer-form">
+          <label>Name <input id="t-name" placeholder="Timer" maxlength="60" autocomplete="off"></label>
+          <div class="chips" id="t-quick" role="group" aria-label="Quick times"></div>
+          <div class="hms">
+            <label>Hours <input id="t-h" type="number" inputmode="numeric" min="0" max="23" placeholder="0"></label>
+            <label>Minutes <input id="t-m" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
+            <label>Seconds <input id="t-s" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
+          </div>
+          <p id="t-msg" class="hint" hidden></p>
+          <button type="submit" class="primary wide">Start timer</button>
+        </form>
+        <h3>Recent</h3>
+        <div id="timer-recent"></div>
+        <p id="timer-recent-none" class="hint">Timers you start will show here, so you can start them again.</p>
+        <p class="hint">Keep PanTree open on screen so you hear the timer. On iPhone, the ring/silent switch must be on ring.</p>
+      </section>
+
+      <section id="panel-settings" class="panel" hidden>
+        <h3>Theme</h3>
+        <div class="chips" id="set-theme" role="group" aria-label="Theme">
+          <button class="chip" data-theme="auto">Automatic</button>
+          <button class="chip" data-theme="light">Light</button>
+          <button class="chip" data-theme="dark">Dark</button>
+        </div>
+        <h3>Timers</h3>
+        <label class="switch"><input type="checkbox" id="set-sound"> Play a sound when a timer ends</label>
+        <p class="hint">Pick your timer sound (tap ▶ to listen):</p>
+        <div id="set-alarm" class="sound-list" role="radiogroup" aria-label="Timer sound"></div>
+        <label class="switch"><input type="checkbox" id="set-vibrate"> <span>Vibrate when a timer ends <small>(on phones that can)</small></span></label>
+        <h3>Sounds</h3>
+        <label class="switch"><input type="checkbox" id="set-clicks"> <span>Sound effects when tapping buttons <small>(off on iPhone when the silent switch is on)</small></span></label>
+        <button id="set-clicks-try" class="small">▶ Try the sounds</button>
+        <h3>Screen</h3>
+        <label class="switch"><input type="checkbox" id="set-awake"> Keep the screen on while a recipe is open or a timer is running</label>
+        <h3>History</h3>
+        <button id="set-clear-recent">Clear recently opened recipes</button>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="alarm" class="alarm" aria-labelledby="alarm-title">
+    <h2 id="alarm-title">⏰ Time's up!</h2>
+    <p id="alarm-text"></p>
+    <div class="row">
+      <button id="alarm-plus">+1 minute</button>
+      <button id="alarm-stop" class="primary" autofocus>Stop</button>
     </div>
   </dialog>
 

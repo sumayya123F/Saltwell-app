@@ -1862,6 +1862,7 @@ let favs = new Set();
 try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY)) || []); } catch {}
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch {} };
 let favView = false;
+let cat = "";   // the category button picked ("" = All)
 
 // Recently opened recipes are personal and saved on this device only: { id: time last opened }.
 // The list shows them first (newest first); recipes never opened keep their usual order below.
@@ -2081,6 +2082,33 @@ const GROUPS = [
 // Alternate spellings people type.
 const ALIASES = { satee: "satay", sate: "satay", lasagna: "lasagne", lasagnia: "lasagne", katsu: "katsu", flan: "flan", mamoul: "maamoul", "ma'amoul": "maamoul", "cookies n cream": "cookies 'n' cream", "cookies n' cream": "cookies 'n' cream", "cookies and cream": "cookies 'n' cream", "cookie and cream": "cookies 'n' cream" };
 const groupFor = (q) => GROUPS.find((g) => g.words.includes(q));
+// Search: "eggs" also finds "egg"; several things can be typed at once ("yeast, milk" or "eggs and flour") to find recipes that use all of them.
+const variants = (t) => { const v = [t]; if (t.length > 4 && t.endsWith("es")) v.push(t.slice(0, -2)); if (t.length > 3 && t.endsWith("s")) v.push(t.slice(0, -1)); return v; };
+const termsOf = (q) => q.split(/\s*(?:,|\+|&|\band\b)\s*/).map((t) => ALIASES[t] || t).filter(Boolean);
+function hitTerm(r, t) {
+  const g = groupFor(t);
+  if (g && g.test(r)) return true;
+  const vs = variants(t);
+  const has = (s) => { const low = s.toLowerCase(); return vs.some((v) => low.includes(v)); };
+  return has(r.name) || r.ingredients.some(has) || tagsOf(r).some(has);
+}
+function matches(r, q) {
+  if (!q || hitTerm(r, q)) return true;
+  const ts = termsOf(q);
+  return ts.length > 1 && ts.every((t) => hitTerm(r, t));
+}
+// The ingredient lines that matched what was typed (shown on the card), unless the recipe's name already says it.
+function usesFor(r, q) {
+  if (!q) return [];
+  const out = [];
+  for (const t of termsOf(q)) {
+    const vs = variants(t);
+    if (vs.some((v) => r.name.toLowerCase().includes(v))) continue;
+    const ing = r.ingredients.find((i) => vs.some((v) => i.toLowerCase().includes(v)));
+    if (ing && !out.includes(ing)) out.push(ing);
+  }
+  return out.slice(0, 2);
+}
 const coverClass = (r) => "thumb" + (imageOf(r) ? " skel" : "");
 const coverStyle = (r) => imageOf(r) ? "" : `background:linear-gradient(135deg,hsl(${hue(r.id)} 45% 40%),hsl(${(hue(r.id) + 40) % 360} 50% 28%))`;
 function addLine(container, value) {
@@ -2102,29 +2130,32 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&
 function render() {
   const q0 = $("search").value.trim().toLowerCase();
   const q = ALIASES[q0] || q0;
-  const group = groupFor(q);
-  const shown = byRecent(recipes).filter((r) =>
-    (!favView || favs.has(r.id)) &&
-    (!q || (group && group.test(r)) || r.name.toLowerCase().includes(q) || r.ingredients.some((i) => i.toLowerCase().includes(q)) || tagsOf(r).some((t) => t.toLowerCase().includes(q))));
+  const shown = byRecent(recipes).filter((r) => (!favView || favs.has(r.id)) && (!cat || categoryOf(r) === cat) && matches(r, q));
+  $("clear").hidden = !$("search").value;
   $("add").hidden = !admin;
   showSync();
   $("owner").textContent = admin ? "Owner: sign out" : "Owner sign in";
+  $("menu-owner-text").textContent = admin ? "Owner: sign out" : "Owner sign in";
   const cats = [...new Set(recipes.map(categoryOf).filter(Boolean))].sort();
   const areas = [...new Set(recipes.map(areaOf).filter(Boolean))].sort();
   $("dl-categories").innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join("");
   $("dl-areas").innerHTML = areas.map((c) => `<option value="${esc(c)}">`).join("");
+  $("cats").hidden = cats.length < 2;
+  $("cats").innerHTML = ["", ...cats].map((c) => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === cat}">${c ? `<span aria-hidden="true">${ICONS[c] || "🍽️"}</span> ${esc(c)}` : "All"}</button>`).join("");
   $("favn").textContent = recipes.filter((r) => favs.has(r.id)).length;
   $("tHome").setAttribute("aria-pressed", !favView);
   $("tFav").setAttribute("aria-pressed", favView);
-  $("heading").textContent = favView ? "Favorites" : q ? `Results for “${$("search").value.trim()}”` : "Browse recipes";
-  $("empty").textContent = favView && !q ? "No favorites yet. Tap the heart on a recipe to save it." : "No recipes found. Try another search.";
+  const where = favView ? "Favorites" : "Browse recipes";
+  $("heading").textContent = q ? `Results for “${$("search").value.trim()}”` + (cat ? ` in ${cat}` : "") : cat ? (favView ? `Favorites · ${cat}` : cat) : where;
+  $("empty").textContent = favView && !q && !cat ? "No favorites yet. Tap the heart on a recipe to save it." : cat && !q ? `No ${favView ? "favorites" : "recipes"} in ${cat} yet.` : "No recipes found. Try another search.";
   $("empty").hidden = shown.length > 0;
   $("list").innerHTML = shown.map((r) =>
     `<li><div class="card"><button class="open" data-id="${esc(r.id)}">
       <div class="${coverClass(r)}" style="${coverStyle(r)}">${coverHtml(r)}</div>
-      <div class="meta"><h3>${esc(r.name)}</h3><p>${r.ingredients.length} ingredients · ${r.steps.length} steps</p></div></button>
+      <div class="meta"><h3>${esc(r.name)}</h3><p>${r.ingredients.length} ingredients · ${r.steps.length} steps</p>${usesFor(r, q).map((i) => `<p class="uses">Uses: ${esc(i)}</p>`).join("")}</div></button>
       <div class="tags">${tagsOf(r).map((t) => `<button class="tag" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div>
       <button class="fav" data-fav="${esc(r.id)}" aria-pressed="${favs.has(r.id)}" aria-label="${favs.has(r.id) ? "Remove from" : "Add to"} favorites: ${esc(r.name)}">${HEART}</button></div></li>`).join("");
+  updateMenuCounts();
 }
 function openForm(recipe) {
   editingId = recipe ? recipe.id : null;
@@ -2148,19 +2179,63 @@ function openView(id) {
   $("view-cover").innerHTML = coverHtml(r);
   $("view-head").innerHTML =
     `<h2>${esc(r.name)}</h2><div class="tags">${tagsOf(r).map((t) => `<button class="tag" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div><a class="yt" href="${esc(videoUrl(r))}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`;
-  $("view-body").innerHTML =
-    `<h3>Ingredients</h3><ul>${r.ingredients.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` +
-    `<h3>Steps</h3><ol>${r.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
+  renderViewBody(r);
   $("edit").hidden = !admin;
   $("delete").hidden = !admin;
   updateFavDetail();
   if (!$("view-dialog").open) $("view-dialog").showModal();
   $("view-dialog").scrollTop = 0;
+  updateTimerViews();
+  updateWakeLock();
+}
+// Servings: ½×, 1× (as written), 2× or 3× the amounts. Numbers in the ingredient lines are changed to match.
+let scale = 1;
+const SCALES = [0.5, 1, 2, 3];
+const scaleName = (k) => (k === 0.5 ? "½" : String(k)) + "×";
+const UNI = { "½": 1 / 2, "¼": 1 / 4, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8 };
+const QTY = /(^|[^\w.\/])(\d+(?:\.\d+)?\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])(?![\d\/])/g;   // (no lookbehind, so older iPhones can run it)
+function qtyVal(s) {
+  let m;
+  if ((m = s.match(/^(\d+(?:\.\d+)?)\s+(\d+)\/(\d+)$/))) return +m[1] + m[2] / m[3];
+  if ((m = s.match(/^(\d+)\/(\d+)$/))) return m[1] / m[2];
+  if ((m = s.match(/^(\d+(?:\.\d+)?)?([½¼¾⅓⅔⅛])?$/))) return +(m[1] || 0) + (m[2] ? UNI[m[2]] : 0);
+  return NaN;
+}
+function fmtQty(v, decimal) {
+  if (v >= 20) return String(Math.round(v));
+  if (decimal) return String(+v.toFixed(2));
+  const w = Math.floor(v), f = v - w;
+  const F = [[0, ""], [1 / 8, "1/8"], [1 / 4, "1/4"], [1 / 3, "1/3"], [1 / 2, "1/2"], [2 / 3, "2/3"], [3 / 4, "3/4"], [1, ""]].filter((o) => w > 0 || o[0] > 0);
+  const [fv, fs] = F.reduce((b, o) => (Math.abs(f - o[0]) < Math.abs(f - b[0]) ? o : b));
+  if (Math.abs(f - fv) > 0.07) return String(+v.toFixed(2));
+  const whole = w + (fv === 1 ? 1 : 0);
+  return fs ? (whole ? whole + " " + fs : fs) : String(whole);
+}
+const scaleOne = (s, k) => { const v = qtyVal(s.trim()); return isFinite(v) && v > 0 ? fmtQty(v * k, s.includes(".")) : s; };
+const scaledText = (text, k) => (k === 1 ? text : text.replace(QTY, (all, pre, n) => pre + scaleOne(n, k)));
+function scaledHtml(text, k) {
+  if (k === 1) return esc(text);
+  let out = "", last = 0;
+  for (const m of text.matchAll(QTY)) {
+    out += esc(text.slice(last, m.index) + m[1]) + `<strong>${esc(scaleOne(m[2], k))}</strong>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+function renderViewBody(r) {
+  const note = { 0.5: "half", 2: "double", 3: "triple" }[scale];
+  $("view-body").innerHTML =
+    `<div class="ing-head"><h3>Ingredients</h3><div class="serv" role="group" aria-label="Servings"><span>Servings</span>${SCALES.map((k) => `<button class="chip" data-scale="${k}" aria-pressed="${k === scale}" aria-label="${k === 1 ? "As written" : (note && k === scale ? note : scaleName(k))}">${scaleName(k)}</button>`).join("")}</div></div>` +
+    (note ? `<p class="scale-note">Showing ${note} amounts. Pan size and cooking times may need changing too.</p>` : "") +
+    `<ul>${r.ingredients.map((i) => `<li>${scaledHtml(i, scale)}</li>`).join("")}</ul>` +
+    `<button class="small add-shop" id="add-shop">🛒 Add to shopping list</button>` +
+    `<h3>Steps</h3><ol>${r.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
 }
 
 // Opening a recipe adds a history step, so the Back button returns to the same search.
 const urlFor = (hash) => location.pathname + (location.search || "") + (hash || "");
 function showRecipe(id) {
+  scale = 1;
   history.pushState({ recipe: id }, "", urlFor("#recipe=" + encodeURIComponent(id)));
   openView(id);
 }
@@ -2182,6 +2257,7 @@ function syncSearchToUrl() {
   const q = $("search").value.trim();
   if (q) p.set("q", q);
   if (favView) p.set("fav", "1");
+  if (cat) p.set("cat", cat);
   const s = p.toString();
   history.replaceState(history.state, "", location.pathname + (s ? "?" + s : "") + location.hash);
 }
@@ -2192,10 +2268,20 @@ $("add-step").onclick = () => addLine($("f-steps")).focus();
 $("cancel").onclick = () => $("form-dialog").close();
 $("back").onclick = () => closeView();
 $("fav-detail").onclick = () => toggleFav(viewingId);
-// Browse goes back to the home screen: clears the search, leaves Favorites, puts recently opened recipes on top.
-$("tHome").onclick = () => { $("search").value = ""; favView = false; order = { ...recent }; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
+// Browse goes back to the home screen: clears the search and category, leaves Favorites, puts recently opened recipes on top.
+$("tHome").onclick = () => { $("search").value = ""; favView = false; cat = ""; $("cats").scrollLeft = 0; order = { ...recent }; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
 $("tFav").onclick = () => { favView = true; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
 $("search").oninput = () => { syncSearchToUrl(); render(); };
+// The ✕ in the search box clears it and keeps the cursor there, so the phone's keyboard stays up for typing again.
+$("clear").addEventListener("pointerdown", (e) => e.preventDefault());   // don't take the focus away from the search box
+$("clear").onclick = () => { $("search").value = ""; syncSearchToUrl(); render(); $("search").focus(); };
+$("cats").onclick = (e) => {
+  const b = e.target.closest("[data-cat]");
+  if (!b) return;
+  cat = b.dataset.cat;
+  syncSearchToUrl(); render();
+  b.scrollIntoView({ block: "nearest", inline: "nearest" });
+};
 // Tapping a tag searches for it, just as if you had typed it.
 function searchFor(text) {
   $("search").value = text;
@@ -2205,6 +2291,9 @@ function searchFor(text) {
   scrollTo({ top: 0 });
 }
 $("view").onclick = async (e) => {
+  const sc = e.target.closest("[data-scale]");
+  if (sc) { scale = +sc.dataset.scale; const r = recipes.find((x) => x.id === viewingId); if (r) renderViewBody(r); return; }
+  if (e.target.closest("#add-shop")) { addToShopping(e.target.closest("#add-shop")); return; }
   const tag = e.target.closest(".tag");
   if (!tag) return;
   const text = tag.dataset.q;
@@ -2218,11 +2307,6 @@ $("list").onclick = (e) => {
   if (fav) { toggleFav(fav.dataset.fav); return; }
   const open = e.target.closest(".open");
   if (open) showRecipe(open.dataset.id);
-};
-$("theme").onclick = () => {
-  const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("pantree-theme", document.documentElement.dataset.theme); } catch {}
 };
 try { const t = localStorage.getItem("pantree-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
 $("edit").onclick = async () => { const r = recipes.find((x) => x.id === viewingId); await closeView(); openForm(r); };
@@ -2247,10 +2331,347 @@ $("form").onsubmit = () => {
   save(); render();
 };
 
+// ---------- Settings (personal, saved on this device) ----------
+const SETTINGS_KEY = "pantree-settings";
+const settings = { sound: true, vibrate: true, awake: true, clicks: false, alarm: "pantree" };
+try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") Object.assign(settings, v); } catch {}
+const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
+const themeNow = () => { try { return localStorage.getItem("pantree-theme") || "auto"; } catch { return "auto"; } };
+function setTheme(t) {
+  if (t === "light" || t === "dark") { document.documentElement.dataset.theme = t; try { localStorage.setItem("pantree-theme", t); } catch {} }
+  else { delete document.documentElement.dataset.theme; try { localStorage.removeItem("pantree-theme"); } catch {} }
+}
+function renderSettings() {
+  const t = themeNow();
+  $("set-theme").querySelectorAll("[data-theme]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.theme === t));
+  $("set-sound").checked = !!settings.sound;
+  $("set-vibrate").checked = !!settings.vibrate;
+  $("set-awake").checked = !!settings.awake;
+  $("set-clicks").checked = !!settings.clicks;
+  const pick = ALARMS[settings.alarm] ? settings.alarm : "pantree";
+  $("set-alarm").innerHTML = Object.entries(ALARMS).map(([k, a]) =>
+    `<div class="sound-opt"><label><input type="radio" name="alarm" value="${k}"${k === pick ? " checked" : ""}> ${a.name} <small class="hint">${a.about}</small></label><button type="button" data-play="${k}" aria-label="Play ${a.name}">▶</button></div>`).join("");
+  $("set-clear-recent").textContent = Object.keys(recent).length ? "Clear recently opened recipes" : "No recently opened recipes";
+  $("set-clear-recent").disabled = !Object.keys(recent).length;
+}
+$("set-theme").onclick = (e) => { const b = e.target.closest("[data-theme]"); if (b) { setTheme(b.dataset.theme); renderSettings(); } };
+$("set-sound").onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
+$("set-vibrate").onchange = (e) => { settings.vibrate = e.target.checked; saveSettings(); };
+$("set-awake").onchange = (e) => { settings.awake = e.target.checked; saveSettings(); updateWakeLock(); };
+$("set-alarm").onchange = (e) => { if (e.target.name === "alarm") { settings.alarm = e.target.value; saveSettings(); previewAlarm(settings.alarm); } };
+$("set-alarm").onclick = (e) => { const b = e.target.closest("[data-play]"); if (b) previewAlarm(b.dataset.play); };
+$("set-clicks").onchange = (e) => { settings.clicks = e.target.checked; saveSettings(); if (settings.clicks) sfx("on"); };
+$("set-clicks-try").onclick = () => { ["tap", "on", "off", "add"].forEach((k, i) => setTimeout(() => sfx(k, true), i * 450)); };
+$("set-clear-recent").onclick = () => {
+  if (!confirm("Clear your recently opened recipes? The list goes back to its usual order.")) return;
+  recent = {}; order = {};
+  try { localStorage.removeItem(RECENT_KEY); } catch {}
+  render(); renderSettings();
+};
+
+// ---------- Menu (the ☰ button) ----------
+const PANELS = { main: "Menu", shopping: "Shopping list", timers: "Timers", settings: "Settings" };
+let menuFromRecipe = false;   // the timers were opened from a recipe's ⏱ button
+function showPanel(p) {
+  for (const k of Object.keys(PANELS)) $("panel-" + k).hidden = k !== p;
+  $("menu-title").textContent = PANELS[p];
+  $("menu-back").hidden = p === "main";
+  if (p === "shopping") renderShop();
+  if (p === "timers") renderTimers();
+  if (p === "settings") renderSettings();
+  $("menu").scrollTop = 0;
+}
+function openMenu(p) {
+  showPanel(p || "main");
+  updateMenuCounts();
+  if (!$("menu").open) $("menu").showModal();
+}
+const closeMenu = () => { if ($("menu").open) $("menu").close(); };
+function updateMenuCounts() {
+  const left = shop.filter((x) => !x.done).length;
+  $("shop-n").textContent = left || "";
+  $("timer-n").textContent = timers.length || "";
+}
+$("menu-btn").onclick = () => { menuFromRecipe = false; openMenu("main"); };
+$("menu-close").onclick = closeMenu;
+$("menu-back").onclick = () => showPanel("main");
+$("menu").addEventListener("click", (e) => { if (e.target === $("menu")) closeMenu(); });   // tapping outside the drawer closes it
+$("panel-main").onclick = async (e) => {
+  const b = e.target.closest("[data-go]");
+  if (!b) return;
+  const go = b.dataset.go;
+  if (PANELS[go]) { if (go === "timers") { menuFromRecipe = false; $("t-name").value = ""; } showPanel(go); return; }
+  closeMenu();
+  if ($("view-dialog").open) await closeView();
+  if (go === "favorites") $("tFav").click();
+  if (go === "owner") $("owner").click();
+};
+
+// ---------- Shopping list (saved on this device) ----------
+const SHOP_KEY = "pantree-shopping";
+let shop = [];
+try { const v = JSON.parse(localStorage.getItem(SHOP_KEY)); if (Array.isArray(v)) shop = v.filter((x) => x && typeof x.text === "string"); } catch {}
+const saveShop = () => { try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch {} updateMenuCounts(); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function addToShopping(btn) {
+  const r = recipes.find((x) => x.id === viewingId);
+  if (!r) return;
+  const from = r.name + (scale !== 1 ? ` (${scaleName(scale)})` : "");
+  let added = 0;
+  for (const i of r.ingredients) {
+    const text = scaledText(i, scale);
+    if (shop.some((x) => !x.done && x.text === text && x.from === from)) continue;
+    shop.push({ id: uid(), text, from, done: false });
+    added++;
+  }
+  saveShop();
+  btn.textContent = added ? `✓ Added ${added} item${added === 1 ? "" : "s"} to your shopping list` : "✓ Already on your shopping list";
+  setTimeout(() => { if (btn.isConnected) btn.textContent = "🛒 Add to shopping list"; }, 2500);
+}
+function renderShop() {
+  const groups = new Map();
+  for (const x of shop) { const g = x.from || ""; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
+  $("shop-list").innerHTML = [...groups].map(([g, items]) =>
+    `<div class="shop-group"><span>${esc(g || "My items")}</span><button data-delgroup="${esc(g)}" aria-label="Remove all of ${esc(g || "My items")}">Remove</button></div>` +
+    items.map((x) => `<div class="shop-item${x.done ? " done" : ""}"><label><input type="checkbox" data-tick="${esc(x.id)}"${x.done ? " checked" : ""}><span>${esc(x.text)}</span></label><button class="x" data-del="${esc(x.id)}" aria-label="Remove ${esc(x.text)}">✕</button></div>`).join("")
+  ).join("");
+  $("shop-empty").hidden = shop.length > 0;
+  $("shop-actions").hidden = !shop.length;
+  $("shop-clear-done").disabled = !shop.some((x) => x.done);
+}
+$("shop-list").onchange = (e) => {
+  const id = e.target.dataset.tick;
+  const x = shop.find((y) => y.id === id);
+  if (!x) return;
+  x.done = e.target.checked;
+  saveShop();
+  e.target.closest(".shop-item").classList.toggle("done", x.done);
+  $("shop-clear-done").disabled = !shop.some((y) => y.done);
+};
+$("shop-list").onclick = (e) => {
+  const del = e.target.closest("[data-del]");
+  if (del) { shop = shop.filter((x) => x.id !== del.dataset.del); saveShop(); renderShop(); return; }
+  const grp = e.target.closest("[data-delgroup]");
+  if (grp) { shop = shop.filter((x) => (x.from || "") !== grp.dataset.delgroup); saveShop(); renderShop(); }
+};
+$("shop-form").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("shop-input").value.trim();
+  if (!text) return;
+  shop.push({ id: uid(), text, from: "", done: false });
+  saveShop(); renderShop();
+  $("shop-input").value = "";
+  $("shop-input").focus();
+};
+$("shop-clear-done").onclick = () => { shop = shop.filter((x) => !x.done); saveShop(); renderShop(); };
+$("shop-clear").onclick = () => { if (confirm("Clear the whole shopping list?")) { shop = []; saveShop(); renderShop(); } };
+
+// ---------- Timers (saved on this device, so they keep counting if the app is closed and opened again) ----------
+const TIMERS_KEY = "pantree-timers";
+let timers = [];        // running or paused: { id, label, total, end } — end is null while paused, with the time left kept in left
+let recentTimers = [];  // the last timers started: { label, total }
+try {
+  const v = JSON.parse(localStorage.getItem(TIMERS_KEY)) || {};
+  if (Array.isArray(v.active)) timers = v.active.filter((t) => t && t.id && t.total > 0);
+  if (Array.isArray(v.recent)) recentTimers = v.recent.filter((t) => t && t.total > 0);
+} catch {}
+const saveTimers = () => { try { localStorage.setItem(TIMERS_KEY, JSON.stringify({ active: timers, recent: recentTimers })); } catch {} updateMenuCounts(); };
+const leftOf = (t) => (t.end ? t.end - Date.now() : t.left);
+function clock(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0");
+}
+function durationText(ms) {
+  const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return [h && h + " hr", m && m + " min", x && x + " sec"].filter(Boolean).join(" ") || "0 sec";
+}
+function startTimer(label, total) {
+  unlockAudio();
+  timers.push({ id: uid(), label, total, end: Date.now() + total });
+  recentTimers = [{ label, total }, ...recentTimers.filter((t) => !(t.label === label && t.total === total))].slice(0, 8);
+  saveTimers(); renderTimers(); tick();
+}
+const QUICK = [1, 3, 5, 10, 15, 20, 30, 45, 60];
+$("t-quick").innerHTML = QUICK.map((m) => `<button type="button" class="chip" data-min="${m}">${m === 60 ? "1 hr" : m + " min"}</button>`).join("");
+$("t-quick").onclick = (e) => {
+  const b = e.target.closest("[data-min]");
+  if (!b) return;
+  const m = +b.dataset.min;
+  $("t-h").value = Math.floor(m / 60) || ""; $("t-m").value = m % 60 || ""; $("t-s").value = "";
+  $("t-msg").hidden = true;
+  $("t-quick").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b));
+};
+["t-h", "t-m", "t-s"].forEach((id) => $(id).addEventListener("input", () => $("t-quick").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", false))));
+$("timer-form").onsubmit = (e) => {
+  e.preventDefault();
+  const n = (id) => Math.max(0, Math.floor(+$(id).value || 0));
+  const total = (n("t-h") * 3600 + n("t-m") * 60 + n("t-s")) * 1000;
+  if (!total) { $("t-msg").textContent = "Pick a time first: tap one of the times above, or type the minutes."; $("t-msg").hidden = false; return; }
+  if (total > 24 * 3600 * 1000) { $("t-msg").textContent = "A timer can be up to 24 hours."; $("t-msg").hidden = false; return; }
+  $("t-msg").hidden = true;
+  startTimer($("t-name").value.trim() || "Timer", total);
+  ["t-h", "t-m", "t-s"].forEach((id) => ($(id).value = ""));
+  if (!menuFromRecipe) $("t-name").value = "";
+  $("t-quick").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", false));
+  if (menuFromRecipe) closeMenu();   // back to the recipe; its ⏱ button shows the time left
+};
+function renderTimers() {
+  $("timer-list").innerHTML = timers.map((t) =>
+    `<div class="timer${t.end ? "" : " paused"}" data-id="${esc(t.id)}"><div class="tl"><span class="name">${esc(t.label)}</span><span class="time" data-time="${esc(t.id)}">${clock(leftOf(t))}</span></div>` +
+    `<button data-act="pause">${t.end ? "Pause" : "Resume"}</button><button data-act="plus">+1 min</button><button class="x" data-act="cancel" aria-label="Cancel timer ${esc(t.label)}">Cancel</button></div>`).join("");
+  $("timer-none").hidden = timers.length > 0;
+  $("timer-recent").innerHTML = recentTimers.map((t, i) =>
+    `<div class="recent-timer"><span>${esc(t.label)}<small class="hint">${durationText(t.total)}</small></span><button data-again="${i}">↻ Start again</button></div>`).join("");
+  $("timer-recent-none").hidden = recentTimers.length > 0;
+}
+$("timer-list").onclick = (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const t = timers.find((x) => x.id === b.closest("[data-id]").dataset.id);
+  if (!t) return;
+  const act = b.dataset.act;
+  if (act === "pause") { if (t.end) { t.left = Math.max(0, t.end - Date.now()); t.end = null; } else { unlockAudio(); t.end = Date.now() + t.left; delete t.left; } }
+  if (act === "plus") { t.total += 60000; if (t.end) t.end += 60000; else t.left += 60000; }
+  if (act === "cancel") timers = timers.filter((x) => x !== t);
+  saveTimers(); renderTimers(); tick();
+};
+$("timer-recent").onclick = (e) => {
+  const b = e.target.closest("[data-again]");
+  const t = b && recentTimers[+b.dataset.again];
+  if (t) startTimer(t.label, t.total);
+};
+$("timer-open").onclick = () => {
+  const r = recipes.find((x) => x.id === viewingId);
+  $("t-name").value = r ? r.name : "";
+  menuFromRecipe = true;
+  openMenu("timers");
+};
+$("timer-chip").onclick = () => { menuFromRecipe = false; $("t-name").value = ""; openMenu("timers"); };
+
+// Count down; ring when a timer reaches zero.
+let ticker = 0;
+function tick() {
+  const now = Date.now();
+  const done = timers.filter((t) => t.end && t.end <= now);
+  if (done.length) { timers = timers.filter((t) => !done.includes(t)); saveTimers(); if ($("menu").open && !$("panel-timers").hidden) renderTimers(); ring(done); }
+  updateTimerViews();
+  if (timers.length && !ticker) ticker = setInterval(tick, 500);
+  if (!timers.length && ticker) { clearInterval(ticker); ticker = 0; }
+}
+function updateTimerViews() {
+  const next = timers.slice().sort((a, b) => (!a.end - !b.end) || leftOf(a) - leftOf(b))[0];
+  const txt = next ? clock(leftOf(next)) + (timers.length > 1 ? ` +${timers.length - 1}` : "") : "";
+  $("timer-chip").hidden = !next;
+  $("timer-chip-time").textContent = txt;
+  $("timer-open").textContent = next ? "⏱ " + txt : "⏱ Timer";
+  for (const t of timers) { const el = document.querySelector(`[data-time="${CSS.escape(t.id)}"]`); if (el) el.textContent = t.end ? clock(leftOf(t)) : clock(leftOf(t)) + " paused"; }
+  updateWakeLock();
+}
+
+// The alarm: a beeping sound (made in the app, so it works offline) and a vibration, until Stop is tapped (or for a minute).
+let actx = null, beeping = 0, ringing = [];
+function unlockAudio() {   // phones only allow sound after a tap, so get it ready whenever a timer is started
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch { actx = null; }
+}
+// Sound effects for tapping buttons (Settings → Sounds; off unless turned on). Made in the app, so they work offline.
+function tone(freq, at, len, vol, type, endFreq) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, at);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, at + len);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  o.connect(g); g.connect(actx.destination);
+  o.start(at); o.stop(at + len + 0.02);
+}
+function sfx(kind, always) {
+  if (!settings.clicks && !always) return;
+  unlockAudio();
+  if (!actx) return;
+  try {
+    const t = actx.currentTime + 0.01;
+    if (kind === "on") { tone(660, t, 0.09, 0.18); tone(990, t + 0.07, 0.12, 0.18); }          // turned something on (a heart, a tick)
+    else if (kind === "off") { tone(700, t, 0.09, 0.15); tone(470, t + 0.07, 0.12, 0.15); }    // turned something off
+    else if (kind === "add") { tone(1320, t, 0.25, 0.16, "triangle"); tone(1760, t + 0.08, 0.3, 0.12, "triangle"); }   // added to the list, timer started
+    else tone(1500, t, 0.035, 0.12, "triangle", 900);                                           // a soft tap
+  } catch {}
+}
+document.addEventListener("click", (e) => {
+  if (!settings.clicks) return;
+  const el = e.target.closest("button, input[type=checkbox]");
+  if (!el || el.disabled || el.id === "set-clicks-try" || el.id === "set-clicks" || el.matches("[data-play]")) return;
+  if (el.matches("input[type=checkbox]")) return sfx(el.checked ? "on" : "off");
+  if (el.matches(".fav, #fav-detail")) return sfx(favs.has(el.dataset.fav || viewingId) ? "on" : "off");   // (runs after the heart has changed)
+  if (el.matches("#add-shop, #shop-form button, #timer-form button[type=submit], [data-again]")) return sfx("add");
+  sfx("tap");
+});
+function beep(at) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = "sine"; o.frequency.value = 880;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(0.5, at + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+  o.connect(g); g.connect(actx.destination);
+  o.start(at); o.stop(at + 0.35);
+}
+// Timer sounds people can choose from (Settings → Timers). They are PanTree's own: the app makes them from simple tones
+// (no recordings, no ringtones from phone makers), so they also work offline. Each plays for under 2 seconds, then repeats.
+const note = (f, at, len, vol) => { tone(f, at, len, vol); tone(f * 4, at, len * 0.3, vol * 0.25); };   // a soft wooden note
+const ALARMS = {
+  pantree: { name: "PanTree", about: "our own little tune", play: (t) => [[587, 0], [784, 0.16], [988, 0.32], [880, 0.56], [1175, 0.8]].forEach(([f, d]) => { tone(f, t + d, 0.6, 0.2, "triangle"); tone(f * 2, t + d, 0.25, 0.05); }) },
+  oven: { name: "Oven Ding", about: "ding… ding", play: (t) => [0, 0.9].forEach((d) => { tone(880, t + d, 1.4, 0.3); tone(2430, t + d, 0.6, 0.08); tone(4750, t + d, 0.25, 0.04); }) },
+  sprout: { name: "Sprout", about: "bright, rising", play: (t) => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.18, 0.9, 0.22, "triangle")) },
+  spoon: { name: "Wooden Spoon", about: "tap-tap, cheerful", play: (t) => [[659, 0], [659, 0.14], [784, 0.36], [587, 0.6], [523, 0.84]].forEach(([f, d]) => note(f, t + d, 0.3, 0.35)) },
+  clock: { name: "Kitchen Clock", about: "quick beeps", play: (t) => [0, 0.14, 0.28, 0.42, 0.9, 1.04, 1.18, 1.32].forEach((d) => tone(2000, t + d, 0.09, 0.07, "square")) },
+  simmer: { name: "Simmer", about: "soft and calm", play: (t) => { tone(440, t, 0.8, 0.2, "sine", 660); tone(660, t + 0.75, 1, 0.18, "sine", 880); } },
+  beep: { name: "Simple Beep", about: "plain and loud", play: (t) => { beep(t); beep(t + 0.4); beep(t + 0.8); } },
+};
+const playAlarm = (k, at) => (ALARMS[k] || ALARMS.pantree).play(at);
+function previewAlarm(k) { unlockAudio(); if (actx) try { playAlarm(k, actx.currentTime + 0.02); } catch {} }
+function startBeeping() {
+  stopBeeping();
+  if (settings.sound) unlockAudio();
+  let n = 0;
+  const burst = () => {
+    if (settings.sound && actx) { try { playAlarm(settings.alarm, actx.currentTime + 0.02); } catch {} }
+    if (settings.vibrate && navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+    if (++n >= 24) stopBeeping();
+  };
+  burst();
+  beeping = setInterval(burst, 2500);
+}
+function stopBeeping() { clearInterval(beeping); beeping = 0; try { navigator.vibrate && navigator.vibrate(0); } catch {} }
+function ring(list) {
+  ringing.push(...list);
+  $("alarm-text").textContent = ringing.map((t) => `${t.label} (${durationText(t.total)})`).join("\n") + (ringing.length > 1 ? "\nare done." : "\nis done.");
+  if (!$("alarm").open) $("alarm").showModal();
+  startBeeping();
+}
+function stopAlarm() { stopBeeping(); ringing = []; if ($("alarm").open) $("alarm").close(); }
+$("alarm-stop").onclick = stopAlarm;
+$("alarm").addEventListener("cancel", (e) => { e.preventDefault(); stopAlarm(); });
+$("alarm-plus").onclick = () => { const again = ringing.slice(); stopAlarm(); again.forEach((t) => startTimer(t.label, 60000)); };
+document.addEventListener("pointerdown", () => { if (timers.length) unlockAudio(); }, { passive: true });
+
+// Keep the screen on while cooking (a recipe is open or a timer is counting down), if the setting is on.
+let wake = null, wakeBusy = false;
+async function updateWakeLock() {
+  const want = !!settings.awake && document.visibilityState === "visible" && ($("view-dialog").open || timers.some((t) => t.end));
+  if (wakeBusy || !("wakeLock" in navigator) || want === !!wake) return;
+  wakeBusy = true;
+  try {
+    if (want) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); }
+    else { const w = wake; wake = null; await w.release(); }
+  } catch { wake = null; }
+  wakeBusy = false;
+}
+
 // Restore the search (and an open recipe) from the address.
-try { const sp = new URLSearchParams(location.search); $("search").value = sp.get("q") || ""; favView = sp.get("fav") === "1"; } catch {}
+try { const sp = new URLSearchParams(location.search); $("search").value = sp.get("q") || ""; favView = sp.get("fav") === "1"; cat = sp.get("cat") || ""; } catch {}
 render();
 load();
+tick();
 {
   const m = location.hash.match(/^#recipe=(.+)$/);
   if (m) { const id = decodeURIComponent(m[1]); history.replaceState({ recipe: id }, "", location.href); openView(id); }
@@ -2262,5 +2683,7 @@ document.addEventListener("visibilitychange", () => {
   order = { ...recent };   // coming back to the app puts recently opened recipes on top
   if (navigator.onLine) load(); else render();
 });
+document.addEventListener("visibilitychange", () => { tick(); updateWakeLock(); });
+$("view-dialog").addEventListener("close", () => updateWakeLock());
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}   // ask the browser not to clear offline data

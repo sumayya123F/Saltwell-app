@@ -2333,7 +2333,7 @@ $("form").onsubmit = () => {
 
 // ---------- Settings (personal, saved on this device) ----------
 const SETTINGS_KEY = "pantree-settings";
-const settings = { sound: true, vibrate: true, awake: true, clicks: false, alarm: "beep" };
+const settings = { sound: true, vibrate: true, awake: true, clicks: false, alarm: "pantree" };
 try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") Object.assign(settings, v); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 const themeNow = () => { try { return localStorage.getItem("pantree-theme") || "auto"; } catch { return "auto"; } };
@@ -2348,7 +2348,7 @@ function renderSettings() {
   $("set-vibrate").checked = !!settings.vibrate;
   $("set-awake").checked = !!settings.awake;
   $("set-clicks").checked = !!settings.clicks;
-  const pick = ALARMS[settings.alarm] ? settings.alarm : "beep";
+  const pick = ALARMS[settings.alarm] ? settings.alarm : "pantree";
   $("set-alarm").innerHTML = Object.entries(ALARMS).map(([k, a]) =>
     `<div class="sound-opt"><label><input type="radio" name="alarm" value="${k}"${k === pick ? " checked" : ""}> ${a.name} <small class="hint">${a.about}</small></label><button type="button" data-play="${k}" aria-label="Play ${a.name}">▶</button></div>`).join("");
   $("set-clear-recent").textContent = Object.keys(recent).length ? "Clear recently opened recipes" : "No recently opened recipes";
@@ -2615,17 +2615,19 @@ function beep(at) {
   o.connect(g); g.connect(actx.destination);
   o.start(at); o.stop(at + 0.35);
 }
-// Timer sounds people can choose from (Settings → Timers). Each one plays for under 2 seconds, then repeats.
-const note = (f, at, len, vol) => { tone(f, at, len, vol); tone(f * 4, at, len * 0.3, vol * 0.25); };   // a soft mallet note
+// Timer sounds people can choose from (Settings → Timers). They are PanTree's own: the app makes them from simple tones
+// (no recordings, no ringtones from phone makers), so they also work offline. Each plays for under 2 seconds, then repeats.
+const note = (f, at, len, vol) => { tone(f, at, len, vol); tone(f * 4, at, len * 0.3, vol * 0.25); };   // a soft wooden note
 const ALARMS = {
-  beep: { name: "Beep", about: "classic", play: (t) => { beep(t); beep(t + 0.4); beep(t + 0.8); } },
-  chime: { name: "Chime", about: "bright, rising", play: (t) => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.18, 0.9, 0.22, "triangle")) },
-  bell: { name: "Bell", about: "ding… ding", play: (t) => [0, 0.9].forEach((d) => { tone(880, t + d, 1.4, 0.3); tone(2430, t + d, 0.6, 0.08); tone(4750, t + d, 0.25, 0.04); }) },
-  marimba: { name: "Marimba", about: "wooden, cheerful", play: (t) => [392, 523, 659, 784, 659, 784].forEach((f, i) => note(f, t + i * 0.15, 0.35, 0.35)) },
-  digital: { name: "Digital", about: "like an alarm clock", play: (t) => [0, 0.14, 0.28, 0.42, 0.9, 1.04, 1.18, 1.32].forEach((d) => tone(2000, t + d, 0.09, 0.07, "square")) },
-  gentle: { name: "Gentle", about: "soft and calm", play: (t) => { tone(440, t, 0.8, 0.2, "sine", 660); tone(660, t + 0.75, 1, 0.18, "sine", 880); } },
+  pantree: { name: "PanTree", about: "our own little tune", play: (t) => [[587, 0], [784, 0.16], [988, 0.32], [880, 0.56], [1175, 0.8]].forEach(([f, d]) => { tone(f, t + d, 0.6, 0.2, "triangle"); tone(f * 2, t + d, 0.25, 0.05); }) },
+  oven: { name: "Oven Ding", about: "ding… ding", play: (t) => [0, 0.9].forEach((d) => { tone(880, t + d, 1.4, 0.3); tone(2430, t + d, 0.6, 0.08); tone(4750, t + d, 0.25, 0.04); }) },
+  sprout: { name: "Sprout", about: "bright, rising", play: (t) => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.18, 0.9, 0.22, "triangle")) },
+  spoon: { name: "Wooden Spoon", about: "tap-tap, cheerful", play: (t) => [[659, 0], [659, 0.14], [784, 0.36], [587, 0.6], [523, 0.84]].forEach(([f, d]) => note(f, t + d, 0.3, 0.35)) },
+  clock: { name: "Kitchen Clock", about: "quick beeps", play: (t) => [0, 0.14, 0.28, 0.42, 0.9, 1.04, 1.18, 1.32].forEach((d) => tone(2000, t + d, 0.09, 0.07, "square")) },
+  simmer: { name: "Simmer", about: "soft and calm", play: (t) => { tone(440, t, 0.8, 0.2, "sine", 660); tone(660, t + 0.75, 1, 0.18, "sine", 880); } },
+  beep: { name: "Simple Beep", about: "plain and loud", play: (t) => { beep(t); beep(t + 0.4); beep(t + 0.8); } },
 };
-const playAlarm = (k, at) => (ALARMS[k] || ALARMS.beep).play(at);
+const playAlarm = (k, at) => (ALARMS[k] || ALARMS.pantree).play(at);
 function previewAlarm(k) { unlockAudio(); if (actx) try { playAlarm(k, actx.currentTime + 0.02); } catch {} }
 function startBeeping() {
   stopBeeping();

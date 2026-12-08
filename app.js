@@ -1710,6 +1710,15 @@ let favs = new Set();
 try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY)) || []); } catch {}
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch {} };
 let favView = false;
+
+// Recently opened recipes are personal and saved on this device only: { id: time last opened }.
+// The list shows them first (newest first); recipes never opened keep their usual order below.
+const RECENT_KEY = "pantree-recent";
+let recent = {};
+try { const r = JSON.parse(localStorage.getItem(RECENT_KEY)); if (r && typeof r === "object" && !Array.isArray(r)) recent = r; } catch {}
+let order = { ...recent };   // the order used on screen; only refreshed when the app is opened or comes back, so cards don't jump while browsing
+const markOpened = (id) => { recent[id] = Date.now(); try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch {} };
+const byRecent = (list) => list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (order[b.id] || 0) - (order[a.id] || 0) || i - j).map(([r]) => r);
 // A link like ?addfav=id1,id2 saves those recipes as favorites on this device, then tidies the address.
 try {
   const sp = new URLSearchParams(location.search);
@@ -1881,7 +1890,7 @@ function render() {
   const q0 = $("search").value.trim().toLowerCase();
   const q = ALIASES[q0] || q0;
   const group = groupFor(q);
-  const shown = recipes.filter((r) =>
+  const shown = byRecent(recipes).filter((r) =>
     (!favView || favs.has(r.id)) &&
     (!q || (group && group.test(r)) || r.name.toLowerCase().includes(q) || r.ingredients.some((i) => i.toLowerCase().includes(q)) || tagsOf(r).some((t) => t.toLowerCase().includes(q))));
   $("add").hidden = !admin;
@@ -1919,6 +1928,7 @@ function openView(id) {
   const r = recipes.find((x) => x.id === id);
   if (!r) return;
   viewingId = id;
+  markOpened(id);
   $("view-cover").className = coverClass(r);
   $("view-cover").setAttribute("style", coverStyle(r));
   $("view-cover").innerHTML = coverHtml(r);
@@ -2032,6 +2042,10 @@ load();
 }
 // Keep the saved list fresh: refresh when the device reconnects or the app comes back to the front.
 window.addEventListener("online", load);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) load(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  order = { ...recent };   // coming back to the app puts recently opened recipes on top
+  if (navigator.onLine) load(); else render();
+});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}   // ask the browser not to clear offline data

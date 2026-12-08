@@ -1699,10 +1699,162 @@ const TAIYAKI = [
     ]
   }
 ];
-const BUILTIN_VER = 22;
+const SWEET_TREATS = [
+  {
+    "id": "es-churros",
+    "name": "Churros with Chocolate Sauce",
+    "ingredients": [
+      "250 ml water",
+      "2 tbsp sugar",
+      "1/2 tsp salt",
+      "2 tbsp butter or vegetable oil",
+      "150 g plain flour",
+      "1 egg",
+      "Vegetable oil, for deep-frying",
+      "For the coating: 100 g sugar mixed with 1 tsp ground cinnamon",
+      "For the sauce: 100 g dark chocolate, chopped, and 150 ml cream or milk"
+    ],
+    "steps": [
+      "Bring the water, sugar, salt and butter to the boil in a saucepan.",
+      "Take the pan off the heat, add the flour all at once and stir hard until you have a smooth dough that pulls away from the sides.",
+      "Leave the dough to cool for 5 minutes, then beat in the egg until smooth and glossy.",
+      "Spoon the dough into a piping bag fitted with a large star nozzle.",
+      "Heat about 5 cm of oil in a deep pan to 180°C. Pipe 10 cm lengths straight into the oil, snipping them off with scissors.",
+      "Fry a few at a time for 2 to 3 minutes, turning, until deep golden. Drain on kitchen paper.",
+      "Roll the warm churros in the cinnamon sugar.",
+      "For the sauce, heat the cream until steaming, pour it over the chocolate, wait 1 minute, then stir until smooth. Serve the churros warm with the sauce for dipping."
+    ]
+  },
+  {
+    "id": "us-cookies-and-cream-ice-cream",
+    "name": "Cookies 'n' Cream Ice Cream (No-Churn)",
+    "ingredients": [
+      "300 ml cold double (heavy) cream",
+      "200 g sweetened condensed milk (about half a 397 g tin)",
+      "1 tsp vanilla extract",
+      "Pinch of salt",
+      "12 chocolate sandwich cookies (about 150 g), roughly chopped"
+    ],
+    "steps": [
+      "Whip the cold cream to soft peaks in a large bowl.",
+      "In another bowl, stir the condensed milk, vanilla and salt together.",
+      "Fold a spoonful of the cream into the condensed milk to loosen it, then gently fold in the rest of the cream.",
+      "Fold in most of the chopped cookies, keeping a handful back.",
+      "Spread the mixture in a loaf tin or freezer box and scatter the remaining cookies on top.",
+      "Cover and freeze for at least 6 hours, or overnight, until firm.",
+      "Let it soften for 5 minutes at room temperature before scooping."
+    ]
+  },
+  {
+    "id": "ca-nanaimo-bars",
+    "name": "Nanaimo Bars",
+    "ingredients": [
+      "Bottom layer: 115 g butter",
+      "Bottom layer: 50 g sugar",
+      "Bottom layer: 5 tbsp cocoa powder",
+      "Bottom layer: 1 egg, beaten",
+      "Bottom layer: 200 g graham cracker or digestive biscuit crumbs",
+      "Bottom layer: 85 g desiccated coconut",
+      "Bottom layer: 60 g walnuts or almonds, finely chopped",
+      "Middle layer: 115 g butter, softened",
+      "Middle layer: 3 tbsp milk",
+      "Middle layer: 2 tbsp custard powder",
+      "Middle layer: 250 g icing sugar",
+      "Top layer: 115 g semi-sweet or dark chocolate",
+      "Top layer: 2 tbsp butter"
+    ],
+    "steps": [
+      "Line a 20 cm square tin with baking paper.",
+      "For the bottom layer, melt the butter, sugar and cocoa in a heatproof bowl set over a pan of simmering water.",
+      "Whisk in the beaten egg and keep stirring for 1 to 2 minutes until the mixture thickens.",
+      "Take it off the heat and stir in the biscuit crumbs, coconut and nuts. Press firmly into the tin and chill for 15 minutes.",
+      "For the middle layer, beat the soft butter, milk, custard powder and icing sugar until light and fluffy. Spread evenly over the base and chill for 30 minutes.",
+      "For the top layer, melt the chocolate and butter together, let it cool for a few minutes, then spread it over the custard layer.",
+      "Chill until the chocolate is set, about 1 hour.",
+      "Cut into squares with a knife dipped in hot water and wiped dry. Keep in the fridge."
+    ]
+  },
+  {
+    "id": "fr-macarons",
+    "name": "French Macarons",
+    "ingredients": [
+      "100 g ground almonds (almond flour)",
+      "100 g icing sugar",
+      "75 g egg whites (about 2 large eggs), at room temperature",
+      "75 g caster sugar",
+      "A few drops of gel food colouring (optional)",
+      "For the filling: 75 g butter, softened",
+      "For the filling: 150 g icing sugar",
+      "For the filling: 1 tbsp milk",
+      "For the filling: 1/2 tsp vanilla extract"
+    ],
+    "steps": [
+      "Line two baking trays with baking paper. Sift the ground almonds and icing sugar together and throw away any large bits left in the sieve.",
+      "Whisk the egg whites until foamy, then add the caster sugar a spoonful at a time and whisk to stiff, glossy peaks. Whisk in the food colouring, if using.",
+      "Fold the almond mixture into the meringue in two batches. Keep folding until the batter flows slowly off the spatula like lava, and a ribbon of it sinks back into the bowl in about 20 seconds. Don't overmix.",
+      "Spoon into a piping bag with a 1 cm round nozzle and pipe 3.5 cm circles, spaced apart, onto the trays.",
+      "Bang the trays firmly on the worktop a few times to knock out air bubbles, and pop any left with a toothpick.",
+      "Leave the shells to rest for 30 to 60 minutes, until a skin forms and they no longer feel sticky when touched.",
+      "Heat the oven to 150°C (140°C fan). Bake one tray at a time for 14 to 16 minutes, until the shells have frilly 'feet' and don't wobble when touched.",
+      "Let the shells cool completely on the tray before peeling them off.",
+      "Beat the butter, icing sugar, milk and vanilla until smooth. Pipe or spread onto half the shells and sandwich with the rest.",
+      "They taste best after a night in the fridge in a closed box. Bring them to room temperature before eating."
+    ]
+  },
+  {
+    "id": "arab-maamoul",
+    "name": "Maamoul (Date-Filled Semolina Cookies)",
+    "ingredients": [
+      "300 g fine semolina",
+      "50 g plain flour",
+      "150 g ghee or butter, melted",
+      "2 tbsp sugar",
+      "1/2 tsp mahlab (optional)",
+      "1/2 tsp baking powder",
+      "2 tbsp orange blossom water",
+      "2 tbsp rose water",
+      "3 to 4 tbsp milk",
+      "For the filling: 250 g date paste",
+      "For the filling: 1 tbsp butter, softened",
+      "For the filling: 1/2 tsp ground cinnamon",
+      "Icing sugar, for dusting"
+    ],
+    "steps": [
+      "Mix the semolina, flour, sugar and mahlab in a bowl. Pour in the melted ghee and rub it in with your fingers until the mixture feels like damp sand.",
+      "Cover and leave to rest for at least 2 hours, or overnight, so the semolina softens.",
+      "Mix in the baking powder, orange blossom water and rose water, then add milk a spoonful at a time until the dough holds together. Rest for 30 minutes.",
+      "Knead the date paste with the butter and cinnamon, then roll it into about 20 small balls.",
+      "Take a walnut-sized piece of dough, flatten it in your palm, put a date ball in the middle and close the dough around it. Roll it smooth.",
+      "Press into a maamoul mould and tap it out onto a lined baking tray, or flatten slightly and make a pattern on top with a fork.",
+      "Bake at 180°C for 15 to 20 minutes, until the bottoms are golden but the tops are still pale.",
+      "Let them cool completely on the tray, as they are fragile when warm, then dust with icing sugar."
+    ]
+  },
+  {
+    "id": "latam-dulce-de-leche",
+    "name": "Dulce de Leche",
+    "ingredients": [
+      "1 litre whole milk",
+      "300 g sugar",
+      "1/2 tsp bicarbonate of soda (baking soda)",
+      "1 tsp vanilla extract",
+      "Pinch of salt"
+    ],
+    "steps": [
+      "Put the milk, sugar and salt in a wide, heavy pan and stir over medium heat until the sugar dissolves.",
+      "Stir in the bicarbonate of soda. It will foam up, so use a big enough pan.",
+      "Bring to a gentle simmer and cook uncovered for 1 1/2 to 2 hours, stirring often and scraping the bottom. It will slowly turn golden, then caramel brown.",
+      "For the last 20 minutes, stir all the time, as it thickens and can catch on the bottom.",
+      "It's ready when it is caramel brown and thickly coats the back of a spoon. It will thicken more as it cools.",
+      "Stir in the vanilla, pour into a clean jar and let it cool.",
+      "Keep it in the fridge for up to 2 weeks. Spread it on toast, use it in cakes, or eat it with a spoon. Don't heat an unopened tin of condensed milk to make this, as it can burst."
+    ]
+  }
+];
+const BUILTIN_VER = 23;
 const REMOVED_IDS = ["pl-bigos", "pl-kotlet-schabowy", "jp-gyoza", "cn-mapo-tofu", "kr-kimchi-fried-rice", "pl-zurek", "sw-lemon-roast-chicken", "id-maqluba", "id-shish-taouk", "in-dal-tadka", "vn-pho-bo", "sg-hainanese-chicken-rice", "it-bruschetta"];   // deleted recipes (pork, or removed on request), also dropped from saved lists
 const FIX_VERS = { "sw-spaghetti-carbonara": 15, "id-cabbage-rolls": 15, "it-panna-cotta": 16, "id-shakshuka": 18, "it-margherita-pizza": 19, "id-bakso": 20, "id-arepa": 21, "id-nalesniki": 22 };   // recipe corrected in this built-in version (no pork products; Shakshuka changed to tuna scramble; beef pepperoni added to pizza; Bakso changed to sambal meatballs; Arepas changed to sweet jam and chocolate; Nalesniki filled with sweet cheese and jam)
-const BUILTINS = [...SAMPLES.map((r) => ({ ...r, v: 1 })), ...INDONESIAN.map((r) => ({ ...r, v: 2 })), ...MORE_INDONESIAN.map((r) => ({ ...r, v: 3 })), ...EVEN_MORE.map((r) => ({ ...r, v: 4 })), ...KOREAN.map((r) => ({ ...r, v: 5 })), ...DRINKS_AND_MOCHI.map((r) => ({ ...r, v: 6 })), ...MORE_RECIPES.map((r) => ({ ...r, v: 7 })), ...ARAB_FOOD.map((r) => ({ ...r, v: 8 })), ...SHAKSHUKA.map((r) => ({ ...r, v: 9 })), ...ITALIAN_POLISH.map((r) => ({ ...r, v: 10 })), ...FLAN_AND_KATSU.map((r) => ({ ...r, v: 11 })), ...LUPIS_AND_SPREAD.map((r) => ({ ...r, v: 12 })), ...CHEESECAKES.map((r) => ({ ...r, v: 13 })), ...ASIAN_FOOD.map((r) => ({ ...r, v: 14 })), ...KIMBAP.map((r) => ({ ...r, v: 15 })), ...TAIYAKI.map((r) => ({ ...r, v: 17 }))];
+const BUILTINS = [...SAMPLES.map((r) => ({ ...r, v: 1 })), ...INDONESIAN.map((r) => ({ ...r, v: 2 })), ...MORE_INDONESIAN.map((r) => ({ ...r, v: 3 })), ...EVEN_MORE.map((r) => ({ ...r, v: 4 })), ...KOREAN.map((r) => ({ ...r, v: 5 })), ...DRINKS_AND_MOCHI.map((r) => ({ ...r, v: 6 })), ...MORE_RECIPES.map((r) => ({ ...r, v: 7 })), ...ARAB_FOOD.map((r) => ({ ...r, v: 8 })), ...SHAKSHUKA.map((r) => ({ ...r, v: 9 })), ...ITALIAN_POLISH.map((r) => ({ ...r, v: 10 })), ...FLAN_AND_KATSU.map((r) => ({ ...r, v: 11 })), ...LUPIS_AND_SPREAD.map((r) => ({ ...r, v: 12 })), ...CHEESECAKES.map((r) => ({ ...r, v: 13 })), ...ASIAN_FOOD.map((r) => ({ ...r, v: 14 })), ...KIMBAP.map((r) => ({ ...r, v: 15 })), ...TAIYAKI.map((r) => ({ ...r, v: 17 })), ...SWEET_TREATS.map((r) => ({ ...r, v: 23 }))];
 
 // Favorites are personal and saved on this device only.
 const FAV_KEY = "pantree-favs";
@@ -1839,7 +1991,8 @@ const META = {
   "id-shorbat-adas": ["Soup", "Arab", "img/lentil-soup.jpg"], "id-kunafa": ["Dessert", "Arab", "img/kunafa.jpg"], "id-umm-ali": ["Dessert", "Arab", "img/umm-ali.jpg"],
   "id-falafel": ["Vegetarian", "Arab", "img/falafel.jpg"], "id-cheese-sticks": ["Snacks", "American", "img/cheese-sticks.jpg"], "id-cinnamon-roll-biscuits": ["Dessert", "American", "img/cinnamon-roll-biscuits.jpg"],
   "id-cabbage-rolls": ["Beef", "Polish", "img/cabbage-rolls.jpg"], "id-nalesniki": ["Dessert", "Polish", "img/nalesniki.jpg"], "id-arepa": ["Breakfast", "Venezuelan", "img/arepas.jpg"],
-  "id-flatbread": ["Sides", "Arab", "img/khubz.jpg"], "id-shawarma": ["Chicken", "Arab", "img/shawarma.jpg"], "id-ice-cream-mochi": ["Dessert", "Japanese", "img/ice-cream-mochi.jpg"], "id-martabak-manis": ["Dessert", "Indonesian", "img/martabak-manis.jpg"]
+  "id-flatbread": ["Sides", "Arab", "img/khubz.jpg"], "id-shawarma": ["Chicken", "Arab", "img/shawarma.jpg"], "id-ice-cream-mochi": ["Dessert", "Japanese", "img/ice-cream-mochi.jpg"], "id-martabak-manis": ["Dessert", "Indonesian", "img/martabak-manis.jpg"],
+  "es-churros": ["Dessert", "Spanish"], "us-cookies-and-cream-ice-cream": ["Dessert", "American"], "ca-nanaimo-bars": ["Dessert", "Canadian"], "fr-macarons": ["Dessert", "French"], "arab-maamoul": ["Dessert", "Arab"], "latam-dulce-de-leche": ["Dessert", "Latin American"]
 };
 const ICONS = { Dessert:"🍨", Soup:"🍲", Pasta:"🍝", Seafood:"🐟", Chicken:"🍗", Beef:"🥩", Vegetarian:"🥗", Snacks:"🥟", Breakfast:"🥞", "Rice & Noodles":"🍜", Drinks:"🥤", Sides:"🥑", Pizza:"🍕", Pork:"🥓" };
 const YT_OK = /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i;
@@ -1866,7 +2019,7 @@ const GROUPS = [
   { words: ["drink", "drinks", "beverage", "beverages"], test: (r) => SIP.includes(categoryOf(r)) },
 ];
 // Alternate spellings people type.
-const ALIASES = { satee: "satay", sate: "satay", lasagna: "lasagne", lasagnia: "lasagne", katsu: "katsu", flan: "flan" };
+const ALIASES = { satee: "satay", sate: "satay", lasagna: "lasagne", lasagnia: "lasagne", katsu: "katsu", flan: "flan", mamoul: "maamoul", "ma'amoul": "maamoul", "cookies n cream": "cookies 'n' cream", "cookies n' cream": "cookies 'n' cream", "cookies and cream": "cookies 'n' cream", "cookie and cream": "cookies 'n' cream" };
 const groupFor = (q) => GROUPS.find((g) => g.words.includes(q));
 const coverClass = (r) => "thumb" + (imageOf(r) ? " skel" : "");
 const coverStyle = (r) => imageOf(r) ? "" : `background:linear-gradient(135deg,hsl(${hue(r.id)} 45% 40%),hsl(${(hue(r.id) + 40) % 360} 50% 28%))`;

@@ -1862,7 +1862,6 @@ let favs = new Set();
 try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY)) || []); } catch {}
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch {} };
 let favView = false;
-let cat = "";   // the category button picked ("" = All)
 
 // Recently opened recipes are personal and saved on this device only: { id: time last opened }.
 // The list shows them first (newest first); recipes never opened keep their usual order below.
@@ -2055,12 +2054,20 @@ const META = {
   "id-flatbread": ["Sides", "Arab", "img/khubz.jpg"], "id-shawarma": ["Chicken", "Arab", "img/shawarma.jpg"], "id-ice-cream-mochi": ["Dessert", "Japanese", "img/ice-cream-mochi.jpg"], "id-martabak-manis": ["Dessert", "Indonesian", "img/martabak-manis.jpg"],
   "es-churros": ["Dessert", "Spanish"], "us-cookies-and-cream-ice-cream": ["Dessert", "American"], "ca-nanaimo-bars": ["Dessert", "Canadian", "img/nanaimo-bars.jpg"], "fr-macarons": ["Dessert", "French"], "arab-maamoul": ["Dessert", "Arab"], "latam-dulce-de-leche": ["Dessert", "Latin American"]
 };
-const ICONS = { Dessert:"🍨", Soup:"🍲", Pasta:"🍝", Seafood:"🐟", Chicken:"🍗", Beef:"🥩", Vegetarian:"🥗", Snacks:"🥟", Breakfast:"🥞", "Rice & Noodles":"🍜", Drinks:"🥤", Sides:"🥑", Pizza:"🍕", Pork:"🥓" };
+const ICONS = { Meal:"🍛", Dessert:"🍨", Soup:"🍲", Pasta:"🍝", Seafood:"🐟", Chicken:"🍗", Beef:"🥩", Vegetarian:"🥗", Snacks:"🥟", Breakfast:"🥞", "Rice & Noodles":"🍜", Drinks:"🥤", Sides:"🥑", Pizza:"🍕", Pork:"🥓" };
 const YT_OK = /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i;
 const validVideo = (u) => (typeof u === "string" && YT_OK.test(u.trim()) ? u.trim() : "");
 // The owner's link if there is one, otherwise a YouTube search for the recipe.
 const videoUrl = (r) => validVideo(r.video) || "https://www.youtube.com/results?search_query=" + encodeURIComponent(r.name + " recipe");
-const categoryOf = (r) => r.category || (META[r.id] && META[r.id][0]) || "";
+const rawCategoryOf = (r) => r.category || (META[r.id] && META[r.id][0]) || "";
+// Rice and noodle dishes, soups, Bakso and Pempek are all shown as "Meal" (the old names still work if a saved recipe has them).
+const MEAL_IDS = { "id-bakso": "Beef", "id-pempek": "Seafood" };   // id: the category it had before
+const categoryOf = (r) => {
+  const c = rawCategoryOf(r);
+  if (c === "Rice & Noodles" || c === "Soup") return "Meal";
+  if (MEAL_IDS[r.id] && (!r.category || r.category === MEAL_IDS[r.id])) return "Meal";
+  return c;
+};
 const areaOf = (r) => r.area || (META[r.id] && META[r.id][1]) || "";
 const imageOf = (r) => r.image || (META[r.id] && META[r.id][2]) || "";
 const tagsOf = (r) => [categoryOf(r), areaOf(r)].filter(Boolean);
@@ -2078,6 +2085,7 @@ const GROUPS = [
   { words: ["side", "sides", "snack", "snacks"], test: (r) => [...SIDE, "Snacks"].includes(categoryOf(r)) },
   { words: ["arabic", "arabian", "middle eastern", "middle-eastern"], test: (r) => areaOf(r) === "Arab" },
   { words: ["drink", "drinks", "beverage", "beverages"], test: (r) => SIP.includes(categoryOf(r)) },
+  { words: ["soup", "soups"], test: (r) => rawCategoryOf(r) === "Soup" || /soup/i.test(r.name) },
 ];
 // Alternate spellings people type.
 const ALIASES = { satee: "satay", sate: "satay", lasagna: "lasagne", lasagnia: "lasagne", katsu: "katsu", flan: "flan", mamoul: "maamoul", "ma'amoul": "maamoul", "cookies n cream": "cookies 'n' cream", "cookies n' cream": "cookies 'n' cream", "cookies and cream": "cookies 'n' cream", "cookie and cream": "cookies 'n' cream" };
@@ -2130,7 +2138,7 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&
 function render() {
   const q0 = $("search").value.trim().toLowerCase();
   const q = ALIASES[q0] || q0;
-  const shown = byRecent(recipes).filter((r) => (!favView || favs.has(r.id)) && (!cat || categoryOf(r) === cat) && matches(r, q));
+  const shown = byRecent(recipes).filter((r) => (!favView || favs.has(r.id)) && matches(r, q));
   $("clear").hidden = !$("search").value;
   $("add").hidden = !admin;
   showSync();
@@ -2140,14 +2148,11 @@ function render() {
   const areas = [...new Set(recipes.map(areaOf).filter(Boolean))].sort();
   $("dl-categories").innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join("");
   $("dl-areas").innerHTML = areas.map((c) => `<option value="${esc(c)}">`).join("");
-  $("cats").hidden = cats.length < 2;
-  $("cats").innerHTML = ["", ...cats].map((c) => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === cat}">${c ? `<span aria-hidden="true">${ICONS[c] || "🍽️"}</span> ${esc(c)}` : "All"}</button>`).join("");
   $("favn").textContent = recipes.filter((r) => favs.has(r.id)).length;
   $("tHome").setAttribute("aria-pressed", !favView);
   $("tFav").setAttribute("aria-pressed", favView);
-  const where = favView ? "Favorites" : "Browse recipes";
-  $("heading").textContent = q ? `Results for “${$("search").value.trim()}”` + (cat ? ` in ${cat}` : "") : cat ? (favView ? `Favorites · ${cat}` : cat) : where;
-  $("empty").textContent = favView && !q && !cat ? "No favorites yet. Tap the heart on a recipe to save it." : cat && !q ? `No ${favView ? "favorites" : "recipes"} in ${cat} yet.` : "No recipes found. Try another search.";
+  $("heading").textContent = favView ? "Favorites" : q ? `Results for “${$("search").value.trim()}”` : "Browse recipes";
+  $("empty").textContent = favView && !q ? "No favorites yet. Tap the heart on a recipe to save it." : "No recipes found. Try another search.";
   $("empty").hidden = shown.length > 0;
   $("list").innerHTML = shown.map((r) =>
     `<li><div class="card"><button class="open" data-id="${esc(r.id)}">
@@ -2257,7 +2262,6 @@ function syncSearchToUrl() {
   const q = $("search").value.trim();
   if (q) p.set("q", q);
   if (favView) p.set("fav", "1");
-  if (cat) p.set("cat", cat);
   const s = p.toString();
   history.replaceState(history.state, "", location.pathname + (s ? "?" + s : "") + location.hash);
 }
@@ -2268,20 +2272,13 @@ $("add-step").onclick = () => addLine($("f-steps")).focus();
 $("cancel").onclick = () => $("form-dialog").close();
 $("back").onclick = () => closeView();
 $("fav-detail").onclick = () => toggleFav(viewingId);
-// Browse goes back to the home screen: clears the search and category, leaves Favorites, puts recently opened recipes on top.
-$("tHome").onclick = () => { $("search").value = ""; favView = false; cat = ""; $("cats").scrollLeft = 0; order = { ...recent }; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
+// Browse goes back to the home screen: clears the search, leaves Favorites, puts recently opened recipes on top.
+$("tHome").onclick = () => { $("search").value = ""; favView = false; order = { ...recent }; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
 $("tFav").onclick = () => { favView = true; syncSearchToUrl(); render(); scrollTo({ top: 0 }); };
 $("search").oninput = () => { syncSearchToUrl(); render(); };
 // The ✕ in the search box clears it and keeps the cursor there, so the phone's keyboard stays up for typing again.
 $("clear").addEventListener("pointerdown", (e) => e.preventDefault());   // don't take the focus away from the search box
 $("clear").onclick = () => { $("search").value = ""; syncSearchToUrl(); render(); $("search").focus(); };
-$("cats").onclick = (e) => {
-  const b = e.target.closest("[data-cat]");
-  if (!b) return;
-  cat = b.dataset.cat;
-  syncSearchToUrl(); render();
-  b.scrollIntoView({ block: "nearest", inline: "nearest" });
-};
 // Tapping a tag searches for it, just as if you had typed it.
 function searchFor(text) {
   $("search").value = text;
@@ -2333,7 +2330,7 @@ $("form").onsubmit = () => {
 
 // ---------- Settings (personal, saved on this device) ----------
 const SETTINGS_KEY = "pantree-settings";
-const settings = { sound: true, vibrate: true, awake: true, clicks: false, alarm: "pantree" };
+const settings = { sound: true, vibrate: true, awake: true, clicks: false, alarm: "oven" };
 try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") Object.assign(settings, v); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 const themeNow = () => { try { return localStorage.getItem("pantree-theme") || "auto"; } catch { return "auto"; } };
@@ -2348,7 +2345,7 @@ function renderSettings() {
   $("set-vibrate").checked = !!settings.vibrate;
   $("set-awake").checked = !!settings.awake;
   $("set-clicks").checked = !!settings.clicks;
-  const pick = ALARMS[settings.alarm] ? settings.alarm : "pantree";
+  const pick = ALARMS[settings.alarm] ? settings.alarm : "oven";
   $("set-alarm").innerHTML = Object.entries(ALARMS).map(([k, a]) =>
     `<div class="sound-opt"><label><input type="radio" name="alarm" value="${k}"${k === pick ? " checked" : ""}> ${a.name} <small class="hint">${a.about}</small></label><button type="button" data-play="${k}" aria-label="Play ${a.name}">▶</button></div>`).join("");
   $("set-clear-recent").textContent = Object.keys(recent).length ? "Clear recently opened recipes" : "No recently opened recipes";
@@ -2618,16 +2615,17 @@ function beep(at) {
 // Timer sounds people can choose from (Settings → Timers). They are PanTree's own: the app makes them from simple tones
 // (no recordings, no ringtones from phone makers), so they also work offline. Each plays for under 2 seconds, then repeats.
 const note = (f, at, len, vol) => { tone(f, at, len, vol); tone(f * 4, at, len * 0.3, vol * 0.25); };   // a soft wooden note
+const bell = (f, at, len, vol) => { tone(f, at, len, vol); tone(f * 2.76, at, len * 0.45, vol * 0.3); tone(f * 5.4, at, len * 0.2, vol * 0.12); };   // a struck metal bell
 const ALARMS = {
-  pantree: { name: "PanTree", about: "our own little tune", play: (t) => [[587, 0], [784, 0.16], [988, 0.32], [880, 0.56], [1175, 0.8]].forEach(([f, d]) => { tone(f, t + d, 0.6, 0.2, "triangle"); tone(f * 2, t + d, 0.25, 0.05); }) },
-  oven: { name: "Oven Ding", about: "ding… ding", play: (t) => [0, 0.9].forEach((d) => { tone(880, t + d, 1.4, 0.3); tone(2430, t + d, 0.6, 0.08); tone(4750, t + d, 0.25, 0.04); }) },
-  sprout: { name: "Sprout", about: "bright, rising", play: (t) => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.18, 0.9, 0.22, "triangle")) },
-  spoon: { name: "Wooden Spoon", about: "tap-tap, cheerful", play: (t) => [[659, 0], [659, 0.14], [784, 0.36], [587, 0.6], [523, 0.84]].forEach(([f, d]) => note(f, t + d, 0.3, 0.35)) },
-  clock: { name: "Kitchen Clock", about: "quick beeps", play: (t) => [0, 0.14, 0.28, 0.42, 0.9, 1.04, 1.18, 1.32].forEach((d) => tone(2000, t + d, 0.09, 0.07, "square")) },
-  simmer: { name: "Simmer", about: "soft and calm", play: (t) => { tone(440, t, 0.8, 0.2, "sine", 660); tone(660, t + 0.75, 1, 0.18, "sine", 880); } },
+  oven: { name: "Oven Ding", about: "ding… ding", play: (t) => [0, 0.9].forEach((d) => bell(880, t + d, 1.4, 0.3)) },
+  spoon: { name: "Wooden Spoon", about: "tap-tap on a bowl", play: (t) => [[659, 0], [659, 0.14], [784, 0.36], [587, 0.6], [523, 0.84]].forEach(([f, d]) => note(f, t + d, 0.3, 0.35)) },
+  kitchen: { name: "Kitchen Timer", about: "a wind-up timer's ring", play: (t) => { for (let i = 0; i < 24; i++) bell(1320, t + i * 0.05, 0.12, 0.12); } },
+  lid: { name: "Pot Lid", about: "clink, clink", play: (t) => [0, 0.32, 0.9, 1.22].forEach((d) => { tone(1870, t + d, 0.35, 0.16); tone(3130, t + d, 0.22, 0.08); tone(4410, t + d, 0.12, 0.05); }) },
+  glass: { name: "Glass Tap", about: "a spoon on a glass", play: (t) => [0, 0.22, 0.44].forEach((d) => { tone(2350, t + d, 0.7, 0.2); tone(5640, t + d, 0.2, 0.04); }) },
+  microwave: { name: "Microwave", about: "three long beeps", play: (t) => [0, 0.55, 1.1].forEach((d) => tone(1050, t + d, 0.4, 0.18, "square")) },
   beep: { name: "Simple Beep", about: "plain and loud", play: (t) => { beep(t); beep(t + 0.4); beep(t + 0.8); } },
 };
-const playAlarm = (k, at) => (ALARMS[k] || ALARMS.pantree).play(at);
+const playAlarm = (k, at) => (ALARMS[k] || ALARMS.oven).play(at);
 function previewAlarm(k) { unlockAudio(); if (actx) try { playAlarm(k, actx.currentTime + 0.02); } catch {} }
 function startBeeping() {
   stopBeeping();
@@ -2668,7 +2666,7 @@ async function updateWakeLock() {
 }
 
 // Restore the search (and an open recipe) from the address.
-try { const sp = new URLSearchParams(location.search); $("search").value = sp.get("q") || ""; favView = sp.get("fav") === "1"; cat = sp.get("cat") || ""; } catch {}
+try { const sp = new URLSearchParams(location.search); $("search").value = sp.get("q") || ""; favView = sp.get("fav") === "1"; } catch {}
 render();
 load();
 tick();

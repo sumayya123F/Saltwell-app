@@ -2027,6 +2027,90 @@ async function save() {
   await upload();
 }
 
+// A short line shown under each built-in recipe's name. Owner-added or edited recipes can have their own (r.subtitle).
+const SUBTITLES = {
+  s1: "Soft, golden breakfast pancakes",
+  s2: "Simple spaghetti with garlic, olive oil and chilli",
+  s3: "Fresh avocado dip with lime and coriander",
+  s4: "Smooth tomato soup with cream and basil",
+  "sw-chicken-tikka-masala": "Charred chicken in a creamy, spiced tomato sauce",
+  "sw-lasagne": "Layers of beef sauce, pasta and creamy béchamel",
+  "sw-grilled-salmon": "Juicy salmon with tender asparagus",
+  "sw-fish-tacos": "Spiced fish in soft corn tortillas with crunchy slaw",
+  "sw-spaghetti-carbonara": "Creamy egg and cheese spaghetti with beef bacon",
+  "sw-vegetable-stir-fry": "Crunchy vegetables tossed in a savoury soy sauce",
+  "sw-mushroom-risotto": "Creamy Italian rice with mushrooms",
+  "id-nasi-goreng": "Indonesian fried rice with sweet soy and chilli",
+  "id-mie-goreng": "Indonesian fried noodles with chicken and vegetables",
+  "id-soto-ayam": "Golden turmeric chicken soup with noodles",
+  "id-beef-rendang": "Slow-cooked beef in rich coconut and spices",
+  "id-gado-gado": "Vegetable salad with a peanut sauce",
+  "id-sate-ayam": "Grilled chicken skewers with peanut sauce",
+  "id-ayam-goreng": "Crispy Indonesian fried chicken",
+  "id-pisang-goreng": "Crispy fried bananas",
+  "id-pempek": "Chewy fish cakes in a sweet and sour sauce",
+  "id-bakso": "Bouncy beef meatballs in spicy sambal",
+  "id-es-campur": "Mixed fruit and jelly over shaved ice",
+  "id-es-cendol": "Pandan jelly in coconut milk and palm sugar",
+  "id-dodol": "Chewy coconut and palm sugar sweet",
+  "id-martabak-manis": "Thick, fluffy pancake with chocolate and cheese",
+  "id-cheese-tteokbokki": "Spicy Korean rice cakes with melted cheese",
+  "id-bubble-tea": "Milk tea with chewy brown sugar pearls",
+  "id-ice-cream-mochi": "Ice cream wrapped in soft, chewy mochi",
+  "id-falafel": "Crispy chickpea fritters with fresh herbs",
+  "id-cheese-sticks": "Crispy breaded mozzarella sticks",
+  "id-cinnamon-roll-biscuits": "Quick cinnamon swirls with a sweet glaze",
+  "id-cabbage-rolls": "Cabbage leaves filled with beef and rice",
+  "id-nalesniki": "Thin crepes filled with sweet cheese and jam",
+  "id-arepa": "Sweet corn cakes with jam and chocolate",
+  "id-flatbread": "Soft, puffy Arab bread",
+  "id-shawarma": "Spiced, juicy chicken for wraps",
+  "id-hummus": "Smooth chickpea and tahini dip",
+  "id-tabbouleh": "Fresh parsley salad with bulgur and lemon",
+  "id-fattoush": "Crunchy salad with crispy bread",
+  "id-chicken-kabsa": "Spiced chicken and rice in one pot",
+  "id-shorbat-adas": "Warm, smooth red lentil soup with lemon",
+  "id-kunafa": "Crispy pastry with melted cheese and syrup",
+  "id-umm-ali": "Warm Egyptian bread pudding with nuts and coconut",
+  "id-shakshuka": "Soft scrambled eggs with tuna and tomato",
+  "it-margherita-pizza": "Homemade pizza with mozzarella and beef pepperoni",
+  "it-spaghetti-bolognese": "Spaghetti with a slow-cooked beef sauce",
+  "it-chicken-parmigiana": "Crispy chicken with tomato sauce and melted cheese",
+  "it-minestrone": "Hearty Italian vegetable soup",
+  "it-tiramisu": "Coffee-soaked layers with mascarpone cream",
+  "it-panna-cotta": "Silky set cream with vanilla",
+  "pl-pierogi-ruskie": "Dumplings filled with potato and cheese",
+  "pl-barszcz": "Bright red beetroot soup",
+  "pl-placki-ziemniaczane": "Crispy Polish potato pancakes",
+  "pl-sernik": "Rich baked Polish cheesecake",
+  "pl-paczki": "Fluffy filled Polish doughnuts",
+  "es-flan": "Silky custard with caramel sauce",
+  "jp-katsu-chicken-curry": "Crispy chicken with a mild Japanese curry sauce",
+  "id-lupis": "Sticky rice cakes with coconut and palm sugar syrup",
+  "it-hazelnut-chocolate-spread": "Homemade chocolate hazelnut spread",
+  "us-peanut-butter-cheesecake": "Creamy no-bake cheesecake with peanut butter",
+  "dessert-banana-sour-cream-cheese-cake": "Soft banana cake with cream cheese frosting",
+  "es-san-sebastian-cheesecake": "Creamy cheesecake with a caramelised top",
+  "th-pad-thai": "Thai stir-fried rice noodles with tamarind and peanuts",
+  "th-green-curry": "Creamy coconut curry with chicken and vegetables",
+  "th-tom-yum": "Hot and sour Thai soup with lemongrass",
+  "jp-chicken-teriyaki": "Chicken in a sweet, glossy soy glaze",
+  "jp-miso-soup": "Light Japanese soup with tofu and seaweed",
+  "kr-bibimbap": "Rice bowl with beef, vegetables and an egg",
+  "cn-kung-pao-chicken": "Spicy chicken stir-fry with peanuts",
+  "ph-chicken-adobo": "Chicken braised in soy, vinegar and garlic",
+  "in-chicken-biryani": "Fragrant layered rice with spiced chicken",
+  "kr-kimbap": "Korean seaweed rice rolls with fillings",
+  "jp-taiyaki": "Fish-shaped cakes with a sweet filling",
+  "es-churros": "Crispy cinnamon sugar churros with chocolate dip",
+  "us-cookies-and-cream-ice-cream": "Easy no-churn ice cream with cookie pieces",
+  "ca-nanaimo-bars": "No-bake layered chocolate and custard bars",
+  "fr-macarons": "Delicate almond cookies with a buttercream filling",
+  "arab-maamoul": "Buttery semolina cookies filled with dates",
+  "latam-dulce-de-leche": "Thick, sweet milk caramel",
+};
+const subtitleOf = (r) => (typeof r.subtitle === "string" ? r.subtitle : SUBTITLES[r.id] || "").trim();
+
 // Category and cuisine tags (and photos) for the built-in recipes. Owner-added recipes carry their own tags.
 const META = {
   s1: ["Dessert", "American", "img/fluffy-pancakes.jpg"], s2: ["Pasta", "Italian", "img/aglio-e-olio.jpg"], s3: ["Sides", "Mexican", "img/guacamole.jpg"], s4: ["Soup", "International", "img/tomato-soup.jpg"],
@@ -2166,6 +2250,7 @@ function openForm(recipe) {
   editingId = recipe ? recipe.id : null;
   $("form-title").textContent = recipe ? "Edit recipe" : "New recipe";
   $("f-name").value = recipe ? recipe.name : "";
+  $("f-subtitle").value = recipe ? subtitleOf(recipe) : "";
   $("f-category").value = recipe ? categoryOf(recipe) : "";
   $("f-area").value = recipe ? areaOf(recipe) : "";
   $("f-video").value = recipe ? validVideo(recipe.video) : "";
@@ -2183,7 +2268,7 @@ function openView(id) {
   $("view-cover").setAttribute("style", coverStyle(r));
   $("view-cover").innerHTML = coverHtml(r);
   $("view-head").innerHTML =
-    `<h2>${esc(r.name)}</h2><div class="tags">${tagsOf(r).map((t) => `<button class="tag" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div><a class="yt" href="${esc(videoUrl(r))}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`;
+    `<h2>${esc(r.name)}</h2>${subtitleOf(r) ? `<p class="subtitle">${esc(subtitleOf(r))}</p>` : ""}<div class="tags">${tagsOf(r).map((t) => `<button class="tag" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div><a class="yt" href="${esc(videoUrl(r))}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`;
   renderViewBody(r);
   $("edit").hidden = !admin;
   $("delete").hidden = !admin;
@@ -2320,7 +2405,7 @@ $("owner").onclick = async () => {
   if (code && (await checkAdmin(code.trim()))) render();
 };
 $("form").onsubmit = () => {
-  const data = { name: $("f-name").value.trim(), category: $("f-category").value.trim(), area: $("f-area").value.trim(), video: validVideo($("f-video").value), ingredients: lines($("f-ingredients")), steps: lines($("f-steps")) };
+  const data = { name: $("f-name").value.trim(), subtitle: $("f-subtitle").value.trim(), category: $("f-category").value.trim(), area: $("f-area").value.trim(), video: validVideo($("f-video").value), ingredients: lines($("f-ingredients")), steps: lines($("f-steps")) };
   if ($("f-video").value.trim() && !data.video) { alert("Use a YouTube link that starts with https://youtube.com or https://youtu.be"); return false; }
   if (!data.ingredients.length || !data.steps.length) { alert("Add at least one ingredient and one step."); return false; }
   if (editingId) recipes = recipes.map((r) => (r.id === editingId ? { ...r, ...data } : r));

@@ -2052,7 +2052,7 @@ const META = {
   "id-falafel": ["Vegetarian", "Arab", "img/falafel.jpg"], "id-cheese-sticks": ["Snacks", "American", "img/cheese-sticks.jpg"], "id-cinnamon-roll-biscuits": ["Dessert", "American", "img/cinnamon-roll-biscuits.jpg"],
   "id-cabbage-rolls": ["Beef", "Polish", "img/cabbage-rolls.jpg"], "id-nalesniki": ["Dessert", "Polish", "img/nalesniki.jpg"], "id-arepa": ["Breakfast", "Venezuelan", "img/arepas.jpg"],
   "id-flatbread": ["Sides", "Arab", "img/khubz.jpg"], "id-shawarma": ["Chicken", "Arab", "img/shawarma.jpg"], "id-ice-cream-mochi": ["Dessert", "Japanese", "img/ice-cream-mochi.jpg"], "id-martabak-manis": ["Dessert", "Indonesian", "img/martabak-manis.jpg"],
-  "es-churros": ["Dessert", "Spanish"], "us-cookies-and-cream-ice-cream": ["Dessert", "American"], "ca-nanaimo-bars": ["Dessert", "Canadian", "img/nanaimo-bars.jpg"], "fr-macarons": ["Dessert", "French"], "arab-maamoul": ["Dessert", "Arab"], "latam-dulce-de-leche": ["Dessert", "Latin American"]
+  "es-churros": ["Dessert", "Spanish", "img/churros.jpg"], "us-cookies-and-cream-ice-cream": ["Dessert", "American"], "ca-nanaimo-bars": ["Dessert", "Canadian", "img/nanaimo-bars.jpg"], "fr-macarons": ["Dessert", "French"], "arab-maamoul": ["Dessert", "Arab"], "latam-dulce-de-leche": ["Dessert", "Latin American"]
 };
 const ICONS = { Meal:"🍛", Dessert:"🍨", Soup:"🍲", Pasta:"🍝", Seafood:"🐟", Chicken:"🍗", Beef:"🥩", Vegetarian:"🥗", Snacks:"🥟", Breakfast:"🥞", "Rice & Noodles":"🍜", Drinks:"🥤", Sides:"🥑", Pizza:"🍕", Pork:"🥓" };
 const YT_OK = /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i;

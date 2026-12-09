@@ -30,6 +30,7 @@ const clean = (list) =>
     ? list.map((r) => ({
         id: String(r.id).slice(0, 80),
         name: String(r.name).slice(0, 120),
+        ...(typeof r.subtitle === "string" ? { subtitle: r.subtitle.slice(0, 120) } : {}),   // only when set, so built-in recipes keep their own subtitle
         category: String(r.category || "").slice(0, 40),
         area: String(r.area || "").slice(0, 40),
         video: /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i.test(String(r.video || "")) ? String(r.video).slice(0, 300) : "",

@@ -1851,10 +1851,153 @@ const SWEET_TREATS = [
     ]
   }
 ];
-const BUILTIN_VER = 23;
+const DRINKS_AND_BREAKFAST = [
+  {
+    "id": "id-bubur-ayam",
+    "name": "Bubur Ayam",
+    "ingredients": [
+      "1 cup (200 g) jasmine rice, rinsed",
+      "8 cups (2 litres) chicken stock or water",
+      "500 g chicken breasts or boneless thighs",
+      "2 cm fresh ginger, sliced",
+      "2 bay leaves (salam leaves if you have them)",
+      "1 stalk lemongrass, bruised",
+      "1 tsp salt",
+      "1/2 tsp ground white pepper",
+      "4 boiled eggs, halved (optional)",
+      "2 spring onions, thinly sliced",
+      "A small handful of celery leaves, chopped",
+      "4 tbsp fried shallots",
+      "Sweet soy sauce (kecap manis) and soy sauce, to drizzle",
+      "Crackers (kerupuk) and sambal, to serve"
+    ],
+    "steps": [
+      "Put the chicken, ginger, bay leaves, lemongrass and stock in a large pot. Bring to a boil, then simmer gently for 20 minutes until the chicken is cooked through.",
+      "Lift out the chicken and let it cool a little, then shred it with two forks. Keep the stock in the pot.",
+      "Add the rice to the stock and bring it back to a boil. Turn the heat to low and simmer for 30 to 40 minutes, stirring often so it doesn't stick, until the rice breaks down into a thick, soft porridge. Add a splash of hot water if it gets too thick.",
+      "Take out the ginger, bay leaves and lemongrass. Stir in the salt and white pepper, and taste.",
+      "Ladle into bowls and top with the shredded chicken, boiled egg, spring onions, celery leaves and fried shallots. Drizzle with sweet soy sauce and a little soy sauce.",
+      "Serve hot, with crackers and sambal on the side."
+    ]
+  },
+  {
+    "id": "in-mango-lassi",
+    "name": "Mango Lassi",
+    "ingredients": [
+      "1 cup (250 g) ripe mango, chopped, or tinned mango pulp",
+      "1 cup (250 g) plain yoghurt",
+      "1/2 cup (120 ml) cold milk",
+      "1 to 2 tbsp sugar or honey",
+      "1/4 tsp ground cardamom",
+      "A handful of ice cubes",
+      "Chopped pistachios, to serve (optional)"
+    ],
+    "steps": [
+      "Put the mango, yoghurt, milk, sugar, cardamom and ice in a blender.",
+      "Blend for about 1 minute until smooth and frothy.",
+      "Taste. Add a little more sugar if the mango isn't very sweet, or a splash of milk if it's too thick.",
+      "Pour into 2 glasses, sprinkle with a pinch of cardamom and the pistachios, and serve cold."
+    ]
+  },
+  {
+    "id": "arab-jallab",
+    "name": "Jallab",
+    "ingredients": [
+      "4 tbsp jallab syrup, or 2 tbsp date syrup and 2 tbsp grape molasses",
+      "1 tsp rose water",
+      "2 cups (500 ml) cold water",
+      "Crushed ice",
+      "2 tbsp pine nuts",
+      "2 tbsp golden raisins"
+    ],
+    "steps": [
+      "Cover the raisins with warm water for a few minutes so they plump up, then drain.",
+      "Toast the pine nuts in a dry pan for 2 to 3 minutes, shaking the pan, until golden.",
+      "Stir the syrup, rose water and cold water together until mixed. Taste, and add more syrup if you like it sweeter.",
+      "Fill 2 glasses with crushed ice and pour the jallab over.",
+      "Top with the raisins and pine nuts, and serve with a spoon."
+    ]
+  },
+  {
+    "id": "arab-karak-chai",
+    "name": "Karak Chai",
+    "ingredients": [
+      "1 cup (250 ml) water",
+      "2 tbsp loose black tea, or 3 strong black tea bags",
+      "4 green cardamom pods, lightly crushed",
+      "A small pinch of saffron threads",
+      "2 thin slices of fresh ginger (optional)",
+      "3 tbsp sugar, or to taste",
+      "1 cup (250 ml) evaporated milk, or full-fat milk"
+    ],
+    "steps": [
+      "Bring the water to a boil with the cardamom, saffron and ginger, and boil for 2 minutes.",
+      "Add the tea and sugar and boil for 2 to 3 minutes, until the tea is very dark.",
+      "Pour in the evaporated milk and bring it back to a boil. When it rises up the pan, lower the heat until it settles, then let it rise again. Do this 2 or 3 times to make it creamy.",
+      "Simmer for 2 more minutes, then strain into cups and serve hot."
+    ]
+  },
+  {
+    "id": "id-wedang-jahe",
+    "name": "Wedang Jahe",
+    "ingredients": [
+      "60 g fresh ginger (about a thumb and a half), unpeeled",
+      "3 cups (750 ml) water",
+      "60 g palm sugar (gula merah), chopped, or brown sugar",
+      "1 stalk lemongrass, bruised and tied in a knot",
+      "2 pandan leaves, tied in a knot (optional)",
+      "1 cinnamon stick (optional)",
+      "A pinch of salt"
+    ],
+    "steps": [
+      "Wash the ginger. Roast it in a dry pan or over a flame until the skin is charred in spots, then smash it with a pestle or the flat side of a knife. This makes the drink stronger.",
+      "Put the ginger, water, lemongrass, pandan and cinnamon in a pot. Bring to a boil, then simmer for 10 minutes.",
+      "Add the palm sugar and salt and stir until the sugar dissolves. Simmer for 2 more minutes, then taste.",
+      "Strain into cups and drink it warm."
+    ]
+  },
+  {
+    "id": "arab-lemon-mint-slush",
+    "name": "Lemon Mint Slush",
+    "ingredients": [
+      "2 lemons, juiced (about 1/2 cup / 120 ml)",
+      "A large handful of fresh mint leaves (about 20 g)",
+      "4 tbsp sugar or honey, or to taste",
+      "1 cup (250 ml) cold water",
+      "2 cups ice cubes",
+      "Lemon slices and mint sprigs, to serve"
+    ],
+    "steps": [
+      "Put the lemon juice, mint, sugar and water in a blender and blend until the mint is very fine and the drink turns bright green.",
+      "Add the ice and blend again until thick and slushy.",
+      "Taste, and add more sugar or lemon if you like.",
+      "Pour into 2 glasses, add a lemon slice and a mint sprig, and drink straight away before it separates."
+    ]
+  },
+  {
+    "id": "es-hot-chocolate",
+    "name": "Spanish Hot Chocolate",
+    "ingredients": [
+      "2 cups (500 ml) whole milk",
+      "100 g dark chocolate (50 to 70%), chopped",
+      "2 tbsp sugar",
+      "1 tbsp cornstarch (cornflour)",
+      "A pinch of salt",
+      "A pinch of cinnamon (optional)"
+    ],
+    "steps": [
+      "Whisk the cornstarch into 1/2 cup of the cold milk until there are no lumps.",
+      "Heat the rest of the milk in a saucepan over medium heat until steaming, but not boiling.",
+      "Add the chocolate, sugar, salt and cinnamon, and whisk until the chocolate melts.",
+      "Whisk in the cornstarch milk. Keep whisking over low to medium heat for 3 to 5 minutes, until it is thick enough to coat a spoon.",
+      "Pour into cups and serve straight away, with churros for dipping. It thickens more as it cools."
+    ]
+  }
+];
+const BUILTIN_VER = 24;
 const REMOVED_IDS = ["pl-bigos", "pl-kotlet-schabowy", "jp-gyoza", "cn-mapo-tofu", "kr-kimchi-fried-rice", "pl-zurek", "sw-lemon-roast-chicken", "id-maqluba", "id-shish-taouk", "in-dal-tadka", "vn-pho-bo", "sg-hainanese-chicken-rice", "it-bruschetta"];   // deleted recipes (pork, or removed on request), also dropped from saved lists
 const FIX_VERS = { "sw-spaghetti-carbonara": 15, "id-cabbage-rolls": 15, "it-panna-cotta": 16, "id-shakshuka": 18, "it-margherita-pizza": 19, "id-bakso": 20, "id-arepa": 21, "id-nalesniki": 22 };   // recipe corrected in this built-in version (no pork products; Shakshuka changed to tuna scramble; beef pepperoni added to pizza; Bakso changed to sambal meatballs; Arepas changed to sweet jam and chocolate; Nalesniki filled with sweet cheese and jam)
-const BUILTINS = [...SAMPLES.map((r) => ({ ...r, v: 1 })), ...INDONESIAN.map((r) => ({ ...r, v: 2 })), ...MORE_INDONESIAN.map((r) => ({ ...r, v: 3 })), ...EVEN_MORE.map((r) => ({ ...r, v: 4 })), ...KOREAN.map((r) => ({ ...r, v: 5 })), ...DRINKS_AND_MOCHI.map((r) => ({ ...r, v: 6 })), ...MORE_RECIPES.map((r) => ({ ...r, v: 7 })), ...ARAB_FOOD.map((r) => ({ ...r, v: 8 })), ...SHAKSHUKA.map((r) => ({ ...r, v: 9 })), ...ITALIAN_POLISH.map((r) => ({ ...r, v: 10 })), ...FLAN_AND_KATSU.map((r) => ({ ...r, v: 11 })), ...LUPIS_AND_SPREAD.map((r) => ({ ...r, v: 12 })), ...CHEESECAKES.map((r) => ({ ...r, v: 13 })), ...ASIAN_FOOD.map((r) => ({ ...r, v: 14 })), ...KIMBAP.map((r) => ({ ...r, v: 15 })), ...TAIYAKI.map((r) => ({ ...r, v: 17 })), ...SWEET_TREATS.map((r) => ({ ...r, v: 23 }))];
+const BUILTINS = [...SAMPLES.map((r) => ({ ...r, v: 1 })), ...INDONESIAN.map((r) => ({ ...r, v: 2 })), ...MORE_INDONESIAN.map((r) => ({ ...r, v: 3 })), ...EVEN_MORE.map((r) => ({ ...r, v: 4 })), ...KOREAN.map((r) => ({ ...r, v: 5 })), ...DRINKS_AND_MOCHI.map((r) => ({ ...r, v: 6 })), ...MORE_RECIPES.map((r) => ({ ...r, v: 7 })), ...ARAB_FOOD.map((r) => ({ ...r, v: 8 })), ...SHAKSHUKA.map((r) => ({ ...r, v: 9 })), ...ITALIAN_POLISH.map((r) => ({ ...r, v: 10 })), ...FLAN_AND_KATSU.map((r) => ({ ...r, v: 11 })), ...LUPIS_AND_SPREAD.map((r) => ({ ...r, v: 12 })), ...CHEESECAKES.map((r) => ({ ...r, v: 13 })), ...ASIAN_FOOD.map((r) => ({ ...r, v: 14 })), ...KIMBAP.map((r) => ({ ...r, v: 15 })), ...TAIYAKI.map((r) => ({ ...r, v: 17 })), ...SWEET_TREATS.map((r) => ({ ...r, v: 23 })), ...DRINKS_AND_BREAKFAST.map((r) => ({ ...r, v: 24 }))];
 
 // Favorites are personal and saved on this device only.
 const FAV_KEY = "pantree-favs";
@@ -2108,6 +2251,13 @@ const SUBTITLES = {
   "fr-macarons": "Delicate almond cookies with a buttercream filling",
   "arab-maamoul": "Buttery semolina cookies filled with dates",
   "latam-dulce-de-leche": "Thick, sweet milk caramel",
+  "id-bubur-ayam": "Soft rice porridge with shredded chicken and crunchy toppings",
+  "in-mango-lassi": "Thick, cold mango and yoghurt drink",
+  "arab-jallab": "Date and grape syrup with rose water, pine nuts and raisins",
+  "arab-karak-chai": "Strong spiced milk tea with cardamom and saffron",
+  "id-wedang-jahe": "Warm ginger drink with palm sugar and lemongrass",
+  "arab-lemon-mint-slush": "Frosty lemon and mint, blended with ice",
+  "es-hot-chocolate": "Thick hot chocolate for dipping churros",
 };
 const subtitleOf = (r) => (typeof r.subtitle === "string" ? r.subtitle : SUBTITLES[r.id] || "").trim();
 
@@ -2136,7 +2286,8 @@ const META = {
   "id-falafel": ["Vegetarian", "Arab", "img/falafel.jpg"], "id-cheese-sticks": ["Snacks", "American", "img/cheese-sticks.jpg"], "id-cinnamon-roll-biscuits": ["Dessert", "American", "img/cinnamon-roll-biscuits.jpg"],
   "id-cabbage-rolls": ["Beef", "Polish", "img/cabbage-rolls.jpg"], "id-nalesniki": ["Dessert", "Polish", "img/nalesniki.jpg"], "id-arepa": ["Breakfast", "Venezuelan", "img/arepas.jpg"],
   "id-flatbread": ["Sides", "Arab", "img/khubz.jpg"], "id-shawarma": ["Chicken", "Arab", "img/shawarma.jpg"], "id-ice-cream-mochi": ["Dessert", "Japanese", "img/ice-cream-mochi.jpg"], "id-martabak-manis": ["Dessert", "Indonesian", "img/martabak-manis.jpg"],
-  "es-churros": ["Dessert", "Spanish", "img/churros.jpg"], "us-cookies-and-cream-ice-cream": ["Dessert", "American", "img/cookies-and-cream-ice-cream.jpg"], "ca-nanaimo-bars": ["Dessert", "Canadian", "img/nanaimo-bars.jpg"], "fr-macarons": ["Dessert", "French", "img/macarons.jpg"], "arab-maamoul": ["Dessert", "Arab", "img/maamoul.jpg"], "latam-dulce-de-leche": ["Dessert", "Latin American", "img/dulce-de-leche.jpg"]
+  "es-churros": ["Dessert", "Spanish", "img/churros.jpg"], "us-cookies-and-cream-ice-cream": ["Dessert", "American", "img/cookies-and-cream-ice-cream.jpg"], "ca-nanaimo-bars": ["Dessert", "Canadian", "img/nanaimo-bars.jpg"], "fr-macarons": ["Dessert", "French", "img/macarons.jpg"], "arab-maamoul": ["Dessert", "Arab", "img/maamoul.jpg"], "latam-dulce-de-leche": ["Dessert", "Latin American", "img/dulce-de-leche.jpg"],
+  "id-bubur-ayam": ["Breakfast", "Indonesian"], "in-mango-lassi": ["Drinks", "Indian"], "arab-jallab": ["Drinks", "Arab"], "arab-karak-chai": ["Drinks", "Arab"], "id-wedang-jahe": ["Drinks", "Indonesian"], "arab-lemon-mint-slush": ["Drinks", "Arab"], "es-hot-chocolate": ["Drinks", "Spanish"]
 };
 const ICONS = { Meal:"🍛", Dessert:"🍨", Soup:"🍲", Pasta:"🍝", Seafood:"🐟", Chicken:"🍗", Beef:"🥩", Vegetarian:"🥗", Snacks:"🥟", Breakfast:"🥞", "Rice & Noodles":"🍜", Drinks:"🥤", Sides:"🥑", Pizza:"🍕", Pork:"🥓" };
 const YT_OK = /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i;
@@ -2145,10 +2296,12 @@ const validVideo = (u) => (typeof u === "string" && YT_OK.test(u.trim()) ? u.tri
 const videoUrl = (r) => validVideo(r.video) || "https://www.youtube.com/results?search_query=" + encodeURIComponent(r.name + " recipe");
 const rawCategoryOf = (r) => r.category || (META[r.id] && META[r.id][0]) || "";
 // Rice and noodle dishes, soups, Bakso and Pempek are all shown as "Meal" (the old names still work if a saved recipe has them).
+// "Beverages" (or "Drink") is shown as "Drinks".
 const MEAL_IDS = { "id-bakso": "Beef", "id-pempek": "Seafood" };   // id: the category it had before
 const categoryOf = (r) => {
   const c = rawCategoryOf(r);
   if (c === "Rice & Noodles" || c === "Soup") return "Meal";
+  if (/^(drinks?|beverages?)$/i.test(c)) return "Drinks";   // the owner's own "Beverages" recipes belong with the drinks
   if (MEAL_IDS[r.id] && (!r.category || r.category === MEAL_IDS[r.id])) return "Meal";
   return c;
 };
@@ -2172,7 +2325,7 @@ const GROUPS = [
   { words: ["soup", "soups"], test: (r) => rawCategoryOf(r) === "Soup" || /soup/i.test(r.name) },
 ];
 // Alternate spellings people type.
-const ALIASES = { satee: "satay", sate: "satay", lasagna: "lasagne", lasagnia: "lasagne", katsu: "katsu", flan: "flan", mamoul: "maamoul", "ma'amoul": "maamoul", "cookies n cream": "cookies 'n' cream", "cookies n' cream": "cookies 'n' cream", "cookies and cream": "cookies 'n' cream", "cookie and cream": "cookies 'n' cream" };
+const ALIASES = { satee: "satay", sate: "satay", lasagna: "lasagne", lasagnia: "lasagne", katsu: "katsu", flan: "flan", mamoul: "maamoul", "ma'amoul": "maamoul", "cookies n cream": "cookies 'n' cream", "cookies n' cream": "cookies 'n' cream", "cookies and cream": "cookies 'n' cream", "cookie and cream": "cookies 'n' cream", jalab: "jallab", jellab: "jallab", limonana: "lemon mint", "lemon and mint": "lemon mint", "hot choc": "hot chocolate", "ginger tea": "wedang jahe", porridge: "bubur", congee: "bubur" };
 const groupFor = (q) => GROUPS.find((g) => g.words.includes(q));
 // Search: "eggs" also finds "egg"; several things can be typed at once ("yeast, milk" or "eggs and flour") to find recipes that use all of them.
 const variants = (t) => { const v = [t]; if (t.length > 4 && t.endsWith("es")) v.push(t.slice(0, -2)); if (t.length > 3 && t.endsWith("s")) v.push(t.slice(0, -1)); return v; };

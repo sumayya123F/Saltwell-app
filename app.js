@@ -2108,7 +2108,7 @@ const NEW_RECIPES = [
     ]
   }
 ];
-const BUILTIN_VER = 24;
+const BUILTIN_VER = 25;
 const REMOVED_IDS = ["pl-bigos", "pl-kotlet-schabowy", "jp-gyoza", "cn-mapo-tofu", "kr-kimchi-fried-rice", "pl-zurek", "sw-lemon-roast-chicken", "id-maqluba", "id-shish-taouk", "in-dal-tadka", "vn-pho-bo", "sg-hainanese-chicken-rice", "it-bruschetta"];   // deleted recipes (pork, or removed on request), also dropped from saved lists
 const FIX_VERS = { "sw-spaghetti-carbonara": 15, "id-cabbage-rolls": 15, "it-panna-cotta": 16, "id-shakshuka": 18, "it-margherita-pizza": 19, "id-bakso": 20, "id-arepa": 21, "id-nalesniki": 22 };   // recipe corrected in this built-in version (no pork products; Shakshuka changed to tuna scramble; beef pepperoni added to pizza; Bakso changed to sambal meatballs; Arepas changed to sweet jam and chocolate; Nalesniki filled with sweet cheese and jam)
 const BUILTINS = [...SAMPLES.map((r) => ({ ...r, v: 1 })), ...INDONESIAN.map((r) => ({ ...r, v: 2 })), ...MORE_INDONESIAN.map((r) => ({ ...r, v: 3 })), ...EVEN_MORE.map((r) => ({ ...r, v: 4 })), ...KOREAN.map((r) => ({ ...r, v: 5 })), ...DRINKS_AND_MOCHI.map((r) => ({ ...r, v: 6 })), ...MORE_RECIPES.map((r) => ({ ...r, v: 7 })), ...ARAB_FOOD.map((r) => ({ ...r, v: 8 })), ...SHAKSHUKA.map((r) => ({ ...r, v: 9 })), ...ITALIAN_POLISH.map((r) => ({ ...r, v: 10 })), ...FLAN_AND_KATSU.map((r) => ({ ...r, v: 11 })), ...LUPIS_AND_SPREAD.map((r) => ({ ...r, v: 12 })), ...CHEESECAKES.map((r) => ({ ...r, v: 13 })), ...ASIAN_FOOD.map((r) => ({ ...r, v: 14 })), ...KIMBAP.map((r) => ({ ...r, v: 15 })), ...TAIYAKI.map((r) => ({ ...r, v: 17 })), ...SWEET_TREATS.map((r) => ({ ...r, v: 23 })), ...DRINKS_AND_BREAKFAST.map((r) => ({ ...r, v: 24 })), ...NEW_RECIPES.map((r) => ({ ...r, v: 25 }))];
@@ -2372,6 +2372,13 @@ const SUBTITLES = {
   "id-wedang-jahe": "Warm ginger drink with palm sugar and lemongrass",
   "arab-lemon-mint-slush": "Frosty lemon and mint, blended with ice",
   "es-hot-chocolate": "Thick hot chocolate for dipping churros",
+  "dessert-chocolate-profiteroles": "Cream-filled choux puffs with warm chocolate sauce",
+  "dessert-banana-rice-pudding": "Creamy rice cooked in milk with banana and cinnamon",
+  "drink-horchata": "Cold, creamy rice and cinnamon drink",
+  "snack-corn-dogs": "Beef or chicken hot dogs in a crispy cornmeal batter",
+  "snack-samosas": "Crispy pastry filled with spiced potato and peas",
+  "snack-spring-rolls": "Crispy rolls filled with crunchy vegetables",
+  "side-garlic-bread": "Warm, crusty bread with garlic and parsley butter",
 };
 const subtitleOf = (r) => (typeof r.subtitle === "string" ? r.subtitle : SUBTITLES[r.id] || "").trim();
 
@@ -2401,7 +2408,8 @@ const META = {
   "id-cabbage-rolls": ["Beef", "Polish", "img/cabbage-rolls.jpg"], "id-nalesniki": ["Dessert", "Polish", "img/nalesniki.jpg"], "id-arepa": ["Breakfast", "Venezuelan", "img/arepas.jpg"],
   "id-flatbread": ["Sides", "Arab", "img/khubz.jpg"], "id-shawarma": ["Chicken", "Arab", "img/shawarma.jpg"], "id-ice-cream-mochi": ["Dessert", "Japanese", "img/ice-cream-mochi.jpg"], "id-martabak-manis": ["Dessert", "Indonesian", "img/martabak-manis.jpg"],
   "es-churros": ["Dessert", "Spanish", "img/churros.jpg"], "us-cookies-and-cream-ice-cream": ["Dessert", "American", "img/cookies-and-cream-ice-cream.jpg"], "ca-nanaimo-bars": ["Dessert", "Canadian", "img/nanaimo-bars.jpg"], "fr-macarons": ["Dessert", "French", "img/macarons.jpg"], "arab-maamoul": ["Dessert", "Arab", "img/maamoul.jpg"], "latam-dulce-de-leche": ["Dessert", "Latin American", "img/dulce-de-leche.jpg"],
-  "id-bubur-ayam": ["Breakfast", "Indonesian"], "in-mango-lassi": ["Drinks", "Indian"], "arab-jallab": ["Drinks", "Arab"], "arab-karak-chai": ["Drinks", "Arab"], "id-wedang-jahe": ["Drinks", "Indonesian"], "arab-lemon-mint-slush": ["Drinks", "Arab"], "es-hot-chocolate": ["Drinks", "Spanish"]
+  "id-bubur-ayam": ["Breakfast", "Indonesian"], "in-mango-lassi": ["Drinks", "Indian"], "arab-jallab": ["Drinks", "Arab"], "arab-karak-chai": ["Drinks", "Arab"], "id-wedang-jahe": ["Drinks", "Indonesian"], "arab-lemon-mint-slush": ["Drinks", "Arab"], "es-hot-chocolate": ["Drinks", "Spanish"],
+  "dessert-chocolate-profiteroles": ["Dessert", "French"], "dessert-banana-rice-pudding": ["Dessert", "International"], "drink-horchata": ["Drinks", "Mexican"], "snack-corn-dogs": ["Snacks", "American"], "snack-samosas": ["Snacks", "Indian"], "snack-spring-rolls": ["Snacks", "Chinese"], "side-garlic-bread": ["Sides", "Italian"]
 };
 const ICONS = { Meal:"🍛", Dessert:"🍨", Soup:"🍲", Pasta:"🍝", Seafood:"🐟", Chicken:"🍗", Beef:"🥩", Vegetarian:"🥗", Snacks:"🥟", Breakfast:"🥞", "Rice & Noodles":"🍜", Drinks:"🥤", Sides:"🥑", Pizza:"🍕", Pork:"🥓" };
 const YT_OK = /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i;

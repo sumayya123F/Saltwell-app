@@ -1994,10 +1994,124 @@ const DRINKS_AND_BREAKFAST = [
     ]
   }
 ];
+const NEW_RECIPES = [
+  {
+    id: "dessert-chocolate-profiteroles",
+    name: "Chocolate Profiteroles",
+    ingredients: [
+      "1/2 cup water", "1/2 cup milk", "85 g unsalted butter", "1 tsp sugar", "1/4 tsp salt",
+      "1 cup plain flour", "4 large eggs", "1 cup whipped cream", "150 g dark chocolate", "1/2 cup heavy cream"
+    ],
+    steps: [
+      "Heat the water, milk, butter, sugar and salt in a saucepan until the butter melts and the mixture comes to a boil.",
+      "Remove from the heat. Add the flour all at once and stir until a smooth dough forms.",
+      "Return to low heat and stir for 1 to 2 minutes to dry the dough slightly. Cool for 5 minutes.",
+      "Beat in the eggs one at a time until the dough is glossy and thick enough to pipe or spoon.",
+      "Spoon small mounds onto a lined baking tray, leaving space between them. Bake at 200°C for 10 minutes, then 180°C for 15 to 20 minutes until puffed and golden. Cool completely.",
+      "Whip the cream until soft peaks form. Split each profiterole and fill with cream.",
+      "Warm the heavy cream until steaming, pour over the chopped chocolate, wait 2 minutes and stir smooth. Drizzle over the filled profiteroles."
+    ]
+  },
+  {
+    id: "dessert-banana-rice-pudding",
+    name: "Banana Rice Pudding",
+    ingredients: [
+      "1/2 cup short-grain rice", "2 cups milk", "1/2 cup water", "2 tbsp sugar or honey", "1/4 tsp ground cinnamon",
+      "1 ripe banana, mashed", "1/2 tsp vanilla extract", "Extra banana slices and cinnamon (to serve)"
+    ],
+    steps: [
+      "Rinse the rice under cool water until the water runs mostly clear.",
+      "Put the rice, milk and water in a saucepan. Bring to a gentle simmer, stirring often.",
+      "Cook over low heat for 25 to 30 minutes, stirring regularly, until the rice is tender and creamy. Add a splash of milk if it becomes too thick.",
+      "Stir in the sugar, cinnamon, mashed banana and vanilla. Cook for 2 more minutes.",
+      "Serve warm, or cool and refrigerate for a chilled pudding. Top with banana slices and a little cinnamon."
+    ]
+  },  {
+    id: "drink-horchata",
+    name: "Horchata",
+    ingredients: [
+      "1 cup long-grain white rice", "4 cups water, divided", "1 cinnamon stick", "1 cup milk", "1/3 cup sugar (or to taste)",
+      "1 tsp vanilla extract", "Ice (to serve)", "Ground cinnamon (optional)"
+    ],
+    steps: [
+      "Rinse the rice. Add it to a bowl with 2 cups of water and the cinnamon stick.",
+      "Cover and soak for at least 4 hours, or overnight in the refrigerator.",
+      "Remove the cinnamon stick. Blend the rice and soaking water until the rice is very finely broken down.",
+      "Strain through a fine sieve or clean cloth into a jug, pressing gently to extract the liquid. Discard the rice solids.",
+      "Stir in the remaining 2 cups water, milk, sugar and vanilla until the sugar dissolves.",
+      "Chill well. Stir before serving over ice, with a little ground cinnamon if desired."
+    ]
+  },
+  {
+    id: "snack-corn-dogs",
+    name: "Corn Dogs",
+    ingredients: [
+      "8 beef or chicken hot dogs", "8 wooden skewers", "3/4 cup plain flour", "3/4 cup fine cornmeal", "2 tbsp sugar",
+      "2 tsp baking powder", "1/2 tsp salt", "1 egg", "3/4 cup milk", "Oil for frying", "Mustard or ketchup (to serve)"
+    ],
+    steps: [
+      "Pat the hot dogs dry. Insert a skewer into each one and set aside.",
+      "Whisk the flour, cornmeal, sugar, baking powder and salt in a tall jug or bowl.",
+      "Beat the egg with the milk, then stir into the dry ingredients until a thick batter forms. Let it rest for 5 minutes.",
+      "Heat oil in a deep, heavy pot to 175°C. Keep the pot stable and do not fill it more than halfway.",
+      "Dip each hot dog into the batter, turning to coat. Carefully lower into the hot oil and fry in small batches, turning, until evenly golden and the sausage is hot throughout.",
+      "Drain on a rack or paper towel. Serve warm with mustard or ketchup."
+    ]
+  },
+  {
+    id: "snack-samosas",
+    name: "Vegetable Samosas",
+    ingredients: [
+      "2 medium potatoes, peeled and diced", "1/2 cup peas", "1 tbsp oil", "1 tsp cumin seeds", "1 tsp grated ginger",
+      "1/2 tsp ground coriander", "1/2 tsp garam masala", "1/4 tsp turmeric", "2 tbsp chopped coriander leaves", "Salt to taste",
+      "8 samosa pastry sheets or spring-roll wrappers", "2 tbsp flour mixed with water (to seal)", "Oil for frying or brushing"
+    ],
+    steps: [
+      "Boil the potatoes until just tender. Drain and lightly mash, leaving some small pieces.",
+      "Heat 1 tablespoon oil in a pan. Add cumin seeds, then ginger and the ground spices; stir briefly until fragrant.",
+      "Add the peas and potatoes. Mix well, season with salt, and cook for 2 to 3 minutes. Stir in the coriander leaves and cool completely.",
+      "Cut or fold each pastry sheet into a cone, fill with the potato mixture, then seal the edge with the flour paste.",
+      "For fried samosas, cook in batches in medium-hot oil until crisp and golden. For a lighter option, brush with oil and bake at 200°C for 20 to 25 minutes, turning once.",
+      "Cool slightly and serve with chutney."
+    ]
+  },  {
+    id: "snack-spring-rolls",
+    name: "Vegetable Spring Rolls",
+    ingredients: [
+      "8 spring-roll wrappers", "1 cup finely shredded cabbage", "1 small carrot, grated", "1/2 cup bean sprouts", "2 spring onions, sliced",
+      "1 clove garlic, minced", "1 tsp grated ginger", "1 tbsp soy sauce", "1 tsp sesame oil", "1 tbsp neutral oil, plus more for cooking",
+      "1 tbsp flour mixed with water (to seal)"
+    ],
+    steps: [
+      "Heat 1 tablespoon oil in a pan. Add garlic and ginger and stir for 30 seconds.",
+      "Add cabbage, carrot, bean sprouts and spring onions. Stir-fry for 2 to 3 minutes until just softened.",
+      "Stir in soy sauce and sesame oil. Spread the filling on a plate and let it cool completely.",
+      "Place a wrapper like a diamond. Add filling near one corner, fold that corner over, fold in the sides, then roll snugly. Seal the final edge with flour paste.",
+      "Shallow-fry or deep-fry in batches until crisp and golden, turning as needed. Alternatively, brush lightly with oil and bake at 200°C until crisp, turning once.",
+      "Drain briefly and serve warm with a dipping sauce."
+    ]
+  },
+  {
+    id: "side-garlic-bread",
+    name: "Garlic Bread",
+    ingredients: [
+      "1 baguette or small crusty loaf", "100 g softened butter", "3 garlic cloves, finely grated or minced", "2 tbsp chopped parsley",
+      "Pinch of salt", "2 tbsp grated parmesan (optional)"
+    ],
+    steps: [
+      "Heat the oven to 190°C. Slice the baguette in half lengthways, or cut it into thick slices.",
+      "Mix the softened butter with the garlic, parsley and salt. Stir in parmesan if using.",
+      "Spread the garlic butter evenly over the cut sides of the bread.",
+      "Place on a baking tray and bake for 10 to 12 minutes until hot and lightly golden at the edges.",
+      "For a crispier top, place under the grill briefly, watching carefully so it does not burn.",
+      "Slice if needed and serve warm."
+    ]
+  }
+];
 const BUILTIN_VER = 24;
 const REMOVED_IDS = ["pl-bigos", "pl-kotlet-schabowy", "jp-gyoza", "cn-mapo-tofu", "kr-kimchi-fried-rice", "pl-zurek", "sw-lemon-roast-chicken", "id-maqluba", "id-shish-taouk", "in-dal-tadka", "vn-pho-bo", "sg-hainanese-chicken-rice", "it-bruschetta"];   // deleted recipes (pork, or removed on request), also dropped from saved lists
 const FIX_VERS = { "sw-spaghetti-carbonara": 15, "id-cabbage-rolls": 15, "it-panna-cotta": 16, "id-shakshuka": 18, "it-margherita-pizza": 19, "id-bakso": 20, "id-arepa": 21, "id-nalesniki": 22 };   // recipe corrected in this built-in version (no pork products; Shakshuka changed to tuna scramble; beef pepperoni added to pizza; Bakso changed to sambal meatballs; Arepas changed to sweet jam and chocolate; Nalesniki filled with sweet cheese and jam)
-const BUILTINS = [...SAMPLES.map((r) => ({ ...r, v: 1 })), ...INDONESIAN.map((r) => ({ ...r, v: 2 })), ...MORE_INDONESIAN.map((r) => ({ ...r, v: 3 })), ...EVEN_MORE.map((r) => ({ ...r, v: 4 })), ...KOREAN.map((r) => ({ ...r, v: 5 })), ...DRINKS_AND_MOCHI.map((r) => ({ ...r, v: 6 })), ...MORE_RECIPES.map((r) => ({ ...r, v: 7 })), ...ARAB_FOOD.map((r) => ({ ...r, v: 8 })), ...SHAKSHUKA.map((r) => ({ ...r, v: 9 })), ...ITALIAN_POLISH.map((r) => ({ ...r, v: 10 })), ...FLAN_AND_KATSU.map((r) => ({ ...r, v: 11 })), ...LUPIS_AND_SPREAD.map((r) => ({ ...r, v: 12 })), ...CHEESECAKES.map((r) => ({ ...r, v: 13 })), ...ASIAN_FOOD.map((r) => ({ ...r, v: 14 })), ...KIMBAP.map((r) => ({ ...r, v: 15 })), ...TAIYAKI.map((r) => ({ ...r, v: 17 })), ...SWEET_TREATS.map((r) => ({ ...r, v: 23 })), ...DRINKS_AND_BREAKFAST.map((r) => ({ ...r, v: 24 }))];
+const BUILTINS = [...SAMPLES.map((r) => ({ ...r, v: 1 })), ...INDONESIAN.map((r) => ({ ...r, v: 2 })), ...MORE_INDONESIAN.map((r) => ({ ...r, v: 3 })), ...EVEN_MORE.map((r) => ({ ...r, v: 4 })), ...KOREAN.map((r) => ({ ...r, v: 5 })), ...DRINKS_AND_MOCHI.map((r) => ({ ...r, v: 6 })), ...MORE_RECIPES.map((r) => ({ ...r, v: 7 })), ...ARAB_FOOD.map((r) => ({ ...r, v: 8 })), ...SHAKSHUKA.map((r) => ({ ...r, v: 9 })), ...ITALIAN_POLISH.map((r) => ({ ...r, v: 10 })), ...FLAN_AND_KATSU.map((r) => ({ ...r, v: 11 })), ...LUPIS_AND_SPREAD.map((r) => ({ ...r, v: 12 })), ...CHEESECAKES.map((r) => ({ ...r, v: 13 })), ...ASIAN_FOOD.map((r) => ({ ...r, v: 14 })), ...KIMBAP.map((r) => ({ ...r, v: 15 })), ...TAIYAKI.map((r) => ({ ...r, v: 17 })), ...SWEET_TREATS.map((r) => ({ ...r, v: 23 })), ...DRINKS_AND_BREAKFAST.map((r) => ({ ...r, v: 24 })), ...NEW_RECIPES.map((r) => ({ ...r, v: 25 }))];
 
 // Favorites are personal and saved on this device only.
 const FAV_KEY = "pantree-favs";

@@ -2296,10 +2296,12 @@ const validVideo = (u) => (typeof u === "string" && YT_OK.test(u.trim()) ? u.tri
 const videoUrl = (r) => validVideo(r.video) || "https://www.youtube.com/results?search_query=" + encodeURIComponent(r.name + " recipe");
 const rawCategoryOf = (r) => r.category || (META[r.id] && META[r.id][0]) || "";
 // Rice and noodle dishes, soups, Bakso and Pempek are all shown as "Meal" (the old names still work if a saved recipe has them).
+// "Beverages" (or "Drink") is shown as "Drinks".
 const MEAL_IDS = { "id-bakso": "Beef", "id-pempek": "Seafood" };   // id: the category it had before
 const categoryOf = (r) => {
   const c = rawCategoryOf(r);
   if (c === "Rice & Noodles" || c === "Soup") return "Meal";
+  if (/^(drinks?|beverages?)$/i.test(c)) return "Drinks";   // the owner's own "Beverages" recipes belong with the drinks
   if (MEAL_IDS[r.id] && (!r.category || r.category === MEAL_IDS[r.id])) return "Meal";
   return c;
 };
